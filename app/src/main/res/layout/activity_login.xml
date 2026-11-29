@@ -43,11 +43,19 @@
         android:padding="12dp" />
 
     <Button
-        android:id="@+id/btnIngresar"
+        android:id="@+id/btnAuth0"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="16dp"
-        android:text="Ingresar"
+        android:text="Iniciar sesión con Auth0"
+        android:textAllCaps="false"
+        android:visibility="gone" />
+
+    <Button
+        android:id="@+id/btnIngresar"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Ingreso demostración"
         android:textAllCaps="false" />
 
     <Button
