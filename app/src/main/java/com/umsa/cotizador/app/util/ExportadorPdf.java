@@ -53,7 +53,7 @@ public final class ExportadorPdf {
         }
         for (ItemDeseo item : items) {
             if (y > 760) {
-                documento.endPage();
+                documento.finishPage(pagina);
                 pagina = documento.startPage(new PdfDocument.PageInfo.Builder(595, 842,
                         documento.getPages().size() + 1).create());
                 canvas = pagina.getCanvas();
@@ -67,7 +67,7 @@ public final class ExportadorPdf {
             y += 28;
         }
         if (y > 760) {
-            documento.endPage();
+            documento.finishPage(pagina);
             pagina = documento.startPage(new PdfDocument.PageInfo.Builder(595, 842,
                     documento.getPages().size() + 1).create());
             canvas = pagina.getCanvas();
@@ -76,10 +76,10 @@ public final class ExportadorPdf {
         canvas.drawText("TOTAL ESTIMADO: " + Formato.dinero(total), 40, y, titulo);
         y += 30;
         canvas.drawText("Esta cotización no constituye un pedido ni un pago.", 40, y, normal);
-        documento.endPage();
+        documento.finishPage(pagina);
 
         try (FileOutputStream salida = new FileOutputStream(archivo)) {
-            documento.write(salida);
+            documento.writeTo(salida);
         } finally {
             documento.close();
         }
