@@ -1,0 +1,15 @@
+# Copiar este archivo como local.properties y completar con datos reales.
+# local.properties está en .gitignore: NUNCA subir secretos a GitHub.
+
+sdk.dir=C\:\\Users\\TU_USUARIO\\AppData\\Local\\Android\\Sdk
+
+# Supabase (solo URL y clave pública anon; NUNCA service_role)
+supabase.url=https://TU_PROYECTO.supabase.co
+supabase.anon.key=TU_CLAVE_PUBLICA_ANON
+
+# Auth0
+auth0.domain=TU_TENANT.auth0.com
+auth0.clientId=TU_CLIENT_ID_ANDROID
+
+# Google Maps SDK for Android
+maps.apiKey=TU_API_KEY_DE_GOOGLE_MAPS
