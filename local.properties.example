@@ -3,9 +3,9 @@
 
 sdk.dir=C\:\\Users\\TU_USUARIO\\AppData\\Local\\Android\\Sdk
 
-# Supabase (solo URL y clave pública anon; NUNCA service_role)
+# Supabase (solo URL y publishable/anon key; NUNCA service_role ni contraseña DB)
 supabase.url=https://TU_PROYECTO.supabase.co
-supabase.anon.key=TU_CLAVE_PUBLICA_ANON
+supabase.anon.key=TU_PUBLISHABLE_KEY_O_ANON_KEY
 
 # Auth0
 auth0.domain=TU_TENANT.auth0.com

@@ -25,7 +25,11 @@ android {
         buildConfigField 'String', 'AUTH0_DOMAIN', '"' + localSecrets.getProperty('auth0.domain', '') + '"'
         buildConfigField 'String', 'AUTH0_CLIENT_ID', '"' + localSecrets.getProperty('auth0.clientId', '') + '"'
         buildConfigField 'String', 'MAPS_API_KEY', '"' + localSecrets.getProperty('maps.apiKey', '') + '"'
-        manifestPlaceholders = [mapsApiKey: localSecrets.getProperty('maps.apiKey', '')]
+        manifestPlaceholders = [
+                mapsApiKey: localSecrets.getProperty('maps.apiKey', ''),
+                auth0Domain: localSecrets.getProperty('auth0.domain', 'example.auth0.com'),
+                auth0Scheme: 'https'
+        ]
     }
 
     buildFeatures {
@@ -50,6 +54,8 @@ dependencies {
     implementation 'androidx.work:work-runtime:2.9.1'
     implementation 'com.google.android.material:material:1.12.0'
     implementation 'com.google.android.gms:play-services-maps:19.0.0'
+    implementation 'com.auth0.android:auth0:4.0.0'
+    implementation 'com.squareup.okhttp3:okhttp:4.12.0'
 
     testImplementation 'junit:junit:4.13.2'
     androidTestImplementation 'androidx.test.ext:junit:1.2.1'
