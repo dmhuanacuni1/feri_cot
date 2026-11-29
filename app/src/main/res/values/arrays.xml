@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string-array name="ordenes_precio">
+        <item>Precio: menor a mayor</item>
+        <item>Precio: mayor a menor</item>
+    </string-array>
+</resources>

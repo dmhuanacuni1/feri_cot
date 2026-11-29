@@ -1,7 +1,7 @@
 package com.umsa.cotizador.app;
 
-import android.app.Activity;
 import android.app.AlertDialog;
+import android.content.Intent;
 import android.os.Bundle;
 import android.graphics.Typeface;
 import android.graphics.Color;
@@ -10,10 +10,15 @@ import android.text.InputType;
 import android.view.Gravity;
 import android.view.View;
 import android.widget.*;
+
+import androidx.appcompat.app.AppCompatActivity;
+
+import com.umsa.cotizador.app.ui.SearchActivity;
+
 import org.json.JSONArray;
 import org.json.JSONObject;
 
-public class MainActivity extends Activity {
+public class MainActivity extends AppCompatActivity {
     private final int GREEN = Color.rgb(15, 118, 110);
     private final int DARK = Color.rgb(8, 63, 59);
     private final int BG = Color.rgb(244, 247, 246);
@@ -94,13 +99,17 @@ public class MainActivity extends Activity {
     private void showHome() {
         base("Cotiza antes de comprar", "Compara precios de productos en la Feria Uyustus, La Paz.");
         card("Encuentra el mejor precio", "Busca productos y compara cuánto cuesta en diferentes puestos.", "Acceso libre para clientes", null);
-        button("Explorar productos", this::showCatalog);
+        button("Explorar productos", this::abrirBuscador);
         secondary("Ingresar como vendedor", this::showSellerLogin);
         secondary("Ingresar como administrador", this::showAdminLogin);
         gap(18); TextView info = text("¿Cómo funciona?", 18, DARK, true); page.addView(info);
         card("1. Busca", "Encuentra el producto que necesitas.", null, null);
         card("2. Compara", "Revisa precios publicados por tiendas aprobadas.", null, null);
         card("3. Ubícate", "Consulta la dirección del puesto antes de visitar.", null, null);
+    }
+
+    private void abrirBuscador() {
+        startActivity(new Intent(this, SearchActivity.class));
     }
 
     private void showCatalog() {
