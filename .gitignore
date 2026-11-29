@@ -1,0 +1,32 @@
+# Secretos y configuración local (NUNCA versionar)
+local.properties
+*.jks
+*.keystore
+google-services.json
+
+# Gradle
+.gradle/
+build/
+*/build/
+.gradle
+captures/
+.externalNativeBuild/
+.cxx/
+
+# Android Studio / IDEA
+.idea/
+*.iml
+*.ipr
+*.iws
+out/
+
+# Sistema operativo
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Logs
+*.log
+
+# Reportes locales
+reports/
