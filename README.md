@@ -14,7 +14,7 @@ Proyecto de **Sistemas Móviles II — UMSA**, desarrollado con metodología Dev
 - **Backend integrado y verificado:** Universal Login de Auth0 con PKCE y **ID token** enviado como JWT a Supabase; consultas PostgREST con RLS y timeouts de 3 s; esquema SQL y bucket de Storage versionados. El botón **Iniciar sesión con Auth0** está en la pantalla principal y también aparece al agotar las 3 cotizaciones anónimas.
 
 ### Pendiente (siguientes incrementos)
-- API key de **Google Maps** (sin key se muestran referencias de texto). Una key de SerpApi no es válida para el SDK de Google Maps.
+- Nada de maps: el mapa usa **OpenStreetMap** (osmdroid), igual que el proyecto de Incendios, sin API key ni Google Play Services.
 - Migrar la lista de deseos y el panel vendedor/admin a Supabase.
 - Calificaciones (1–5, una por usuario/producto), comentarios y reportes administrativos.
 
@@ -23,7 +23,7 @@ Proyecto de **Sistemas Móviles II — UMSA**, desarrollado con metodología Dev
 ## Configuración
 
 1. Copia `local.properties.example` como `local.properties` y completa `sdk.dir`.
-2. Opcionalmente agrega Supabase, Auth0 y Google Maps. **Nunca versiones `local.properties`** (está en `.gitignore`). La configuración de los dashboards está en [docs/BACKEND_SETUP.md](docs/BACKEND_SETUP.md).
+2. Opcionalmente agrega Supabase y Auth0. El mapa no requiere configuración. **Nunca versiones `local.properties`** (está en `.gitignore`). La configuración de los dashboards está en [docs/BACKEND_SETUP.md](docs/BACKEND_SETUP.md).
 3. Abre la carpeta que contiene `settings.gradle` en Android Studio (JDK 17, SDK 36).
 4. Compila: `./gradlew assembleDebug` o `gradlew.bat assembleDebug` en Windows.
 

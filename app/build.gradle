@@ -24,9 +24,7 @@ android {
         buildConfigField 'String', 'SUPABASE_ANON_KEY', '"' + localSecrets.getProperty('supabase.anon.key', '') + '"'
         buildConfigField 'String', 'AUTH0_DOMAIN', '"' + localSecrets.getProperty('auth0.domain', '') + '"'
         buildConfigField 'String', 'AUTH0_CLIENT_ID', '"' + localSecrets.getProperty('auth0.clientId', '') + '"'
-        buildConfigField 'String', 'MAPS_API_KEY', '"' + localSecrets.getProperty('maps.apiKey', '') + '"'
         manifestPlaceholders = [
-                mapsApiKey: localSecrets.getProperty('maps.apiKey', ''),
                 auth0Domain: localSecrets.getProperty('auth0.domain', 'example.auth0.com'),
                 auth0Scheme: 'https'
         ]
@@ -53,7 +51,7 @@ dependencies {
     implementation 'androidx.recyclerview:recyclerview:1.3.2'
     implementation 'androidx.work:work-runtime:2.9.1'
     implementation 'com.google.android.material:material:1.12.0'
-    implementation 'com.google.android.gms:play-services-maps:19.0.0'
+    implementation 'org.osmdroid:osmdroid-android:6.1.20'
     implementation 'com.auth0.android:auth0:4.0.0'
     implementation 'com.squareup.okhttp3:okhttp:4.12.0'
 

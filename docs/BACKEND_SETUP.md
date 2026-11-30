@@ -26,7 +26,6 @@ supabase.url=https://bghqythqqiybalylcuos.supabase.co
 supabase.anon.key=sb_publishable_-49hbrkWBbG9YgOzkEsPSQ_lIcQQmTn
 auth0.domain=dev-quhn1hldfndg1yp5.us.auth0.com
 auth0.clientId=lA6ezaRxpkATQsvSAeD6F1iVakjYlfwZ
-maps.apiKey=TU_API_KEY_DE_GOOGLE_MAPS
 ```
 
 Verifica que Git no lo rastree:
@@ -163,35 +162,16 @@ Con el ID token de Auth0 la consulta devuelve **200**; sin él, o con el integra
 
 ---
 
-## 4. Google Maps
+## 4. Mapa (OpenStreetMap, sin API key)
 
-Fuente: [SDK de Maps para Android — Configura tu proyecto](https://developers.google.com/maps/documentation/android-sdk/config?hl=es-419) y [Usa claves de API](https://developers.google.com/maps/documentation/android-sdk/get-api-key?hl=es-419).
+El mapa usa la misma base que el proyecto *Sistema de Incendios* (Análisis II): **Leaflet + teselas de OpenStreetMap**. En Android se usa el equivalente nativo `org.osmdroid:osmdroid-android:6.1.20`, que consume `tile.openstreetmap.org`, así que **no hay que crear ni pegar ninguna key**.
 
-1. Verifica que el proyecto de Google Cloud tenga **facturación habilitada**.
-2. Habilita la API:
-   ```text
-   https://console.cloud.google.com/apis/library/maps-android-backend.googleapis.com
-   ```
-   El botón debe decir **Manage** (si dice **Enable**, haz clic). Equivalente con CLI:
-   ```bash
-   gcloud services enable --project "PROJECT" "maps-android-backend.googleapis.com"
-   ```
-3. Crea la key en:
-   ```text
-   https://console.cloud.google.com/google/maps-apis/credentials
-   ```
-   **Create credentials → API key**. En *Select API restrictions* deja solamente **Maps SDK for Android**.
-4. Restringe también por aplicación (**Application restrictions → Android apps**):
-   - Package: `com.umsa.cotizador.app`
-   - SHA256: `EB:AE:09:B4:DD:70:14:D5:E1:28:76:A1:15:58:17:15:F4:DD:C3:7D:04:3A:6D:84:60:DC:E1:C2:FD:25:1D:D4`
-5. Copia la key (empieza con `AIza…`) a `local.properties`:
-   ```properties
-   maps.apiKey=AIza...
-   ```
-   El proyecto usa directamente `local.properties` como fuente del placeholder `${mapsApiKey}` y de `BuildConfig.MAPS_API_KEY`; no necesita el plugin `secrets-gradle-plugin`. `local.properties` está en `.gitignore`.
-6. El emulador debe tener **Google APIs / Google Play** (no un system image genérico), porque Maps SDK requiere Google Play services.
+- No hay `maps.apiKey` en `local.properties`, ni placeholder `${mapsApiKey}`, ni meta-data de Google Maps en el manifiesto.
+- Funciona en cualquier emulador, incluso uno sin Google Play Services.
+- `MapActivity` configura el `user-agent` y guarda las teselas en `getCacheDir()/osmdroid/tiles`, por lo que no pide permisos de almacenamiento externo.
+- Requiere `INTERNET` (ya declarado en el manifiesto) para descargar las teselas.
 
-> Una key de SerpApi (64 caracteres hexadecimales) no sirve aquí. Sin `maps.apiKey`, `Configuracion.hayMapa()` es `false` y la app muestra las referencias de texto.
+> Una key de SerpApi (64 caracteres hexadecimales) no aplica: es para buscar en Google, no para teselas de mapas. Tampoco se necesita una key `AIza…` de Google Cloud.
 
 ---
 
