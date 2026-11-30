@@ -189,3 +189,7 @@ Flujo esperado en el dispositivo:
 4. Búsqueda, comparación y mapa usan filas reales de Supabase.
 
 Si aparece `Supabase respondió 404 ... Ejecuta supabase/schema.sql`, significa que el SQL del paso 3.1 aún no se aplicó. Si aparece `401`, revisa el integration third-party y el claim `role`.
+
+### `PGRST303: JWT claims validation or parsing failed`
+
+El ID token de Auth0 caduca (claim `exp`). La app valida `exp`, `iat` y `nbf` antes de enviarlo y, si no es vigente, omite el header `Authorization` y consulta como invitado con la publishable key. Si aun así PostgREST responde `PGRST303`, descarta la sesión y reintenta una vez como invitado; vuelve a iniciar sesión para renovar el token. La publishable key (`sb_publishable_…`) va **solo** en `apikey`; nunca debe enviarse como `Authorization: Bearer`.

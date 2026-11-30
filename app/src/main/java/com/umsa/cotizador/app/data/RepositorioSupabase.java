@@ -90,14 +90,22 @@ public final class RepositorioSupabase implements RepositorioCatalogo {
 
     private void ejecutar(HttpUrl url, String orden, String texto,
                           Callback<List<Publicacion>> callback) {
-        String token = SesionManager.hayJwt(contexto)
-                ? SesionManager.getToken(contexto) : BuildConfig.SUPABASE_ANON_KEY;
-        Request peticion = new Request.Builder()
+        ejecutar(url, orden, texto, callback, true);
+    }
+
+    private void ejecutar(HttpUrl url, String orden, String texto,
+                          Callback<List<Publicacion>> callback, boolean permitirReintento) {
+        boolean usarJwt = SesionManager.hayJwt(contexto);
+        Request.Builder constructor = new Request.Builder()
                 .url(url)
                 .header("apikey", BuildConfig.SUPABASE_ANON_KEY)
-                .header("Authorization", "Bearer " + token)
-                .header("Accept", "application/json")
-                .build();
+                .header("Accept", "application/json");
+        // Solo se envía Authorization cuando hay un ID token vigente. La publishable key
+        // va únicamente en `apikey`; mandarla como Bearer puede provocar PGRST303.
+        if (usarJwt) {
+            constructor.header("Authorization", "Bearer " + SesionManager.getToken(contexto));
+        }
+        Request peticion = constructor.build();
 
         cliente.newCall(peticion).enqueue(new okhttp3.Callback() {
             @Override
@@ -110,10 +118,16 @@ public final class RepositorioSupabase implements RepositorioCatalogo {
                 try (Response r = response) {
                     String cuerpo = r.body() == null ? "" : r.body().string();
                     if (!r.isSuccessful()) {
+                        if (usarJwt && permitirReintento && esErrorDeToken(cuerpo)) {
+                            // Token vencido o con iat adelantado: se descarta y se reintenta como invitado.
+                            SesionManager.cerrarSesion(contexto);
+                            ejecutar(url, orden, texto, callback, false);
+                            return;
+                        }
                         String pista = r.code() == 404
                                 ? " Ejecuta supabase/schema.sql en el SQL Editor."
                                 : "";
-                        callback.onError("Supabase respondió " + r.code() + ": " + cuerpo + pista);
+                        callback.onError(mensajeError(r.code(), cuerpo) + pista);
                         return;
                     }
                     callback.onExito(parsear(cuerpo, orden, texto));
@@ -122,6 +136,18 @@ public final class RepositorioSupabase implements RepositorioCatalogo {
                 }
             }
         });
+    }
+
+    private static boolean esErrorDeToken(String cuerpo) {
+        return cuerpo.contains("PGRST301") || cuerpo.contains("PGRST303");
+    }
+
+    private static String mensajeError(int codigo, String cuerpo) {
+        if ((codigo == 401 || codigo == 403) && esErrorDeToken(cuerpo)) {
+            return "Tu sesión de Auth0 expiró o no es válida. Vuelve a iniciar sesión; "
+                    + "mientras tanto puedes buscar como invitado.";
+        }
+        return "Supabase respondió " + codigo + ": " + cuerpo;
     }
 
     private List<Publicacion> parsear(String cuerpo, String orden, String texto) throws JSONException {
