@@ -180,7 +180,7 @@ Con el ID token de Auth0 la consulta devuelve **200**; sin él, o con el integra
 
 Flujo esperado en el dispositivo:
 
-1. Pantalla de login con botón **Iniciar sesión con Auth0**.
+1. Pantalla principal con botón **Iniciar sesión con Auth0** (también aparece al agotar las 3 cotizaciones anónimas) y pantalla de login con el mismo botón.
 2. Universal Login (Chrome Custom Tab) → retorno al callback `https://.../android/com.umsa.cotizador.app/callback`.
 3. `AuthManager` guarda el ID token; `RepositorioSupabase` consulta PostgREST con ese JWT.
 4. Búsqueda, comparación y mapa usan filas reales de Supabase.

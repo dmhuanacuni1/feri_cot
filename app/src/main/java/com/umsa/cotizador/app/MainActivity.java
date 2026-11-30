@@ -13,12 +13,16 @@ import android.widget.*;
 
 import androidx.appcompat.app.AppCompatActivity;
 
+import com.umsa.cotizador.app.auth.AuthManager;
+import com.umsa.cotizador.app.data.SesionManager;
+import com.umsa.cotizador.app.ui.LoginActivity;
 import com.umsa.cotizador.app.ui.SearchActivity;
 
 import org.json.JSONArray;
 import org.json.JSONObject;
 
 public class MainActivity extends AppCompatActivity {
+    private static final int REQ_LOGIN = 51;
     private final int GREEN = Color.rgb(15, 118, 110);
     private final int DARK = Color.rgb(8, 63, 59);
     private final int BG = Color.rgb(244, 247, 246);
@@ -100,6 +104,12 @@ public class MainActivity extends AppCompatActivity {
         base("Cotiza antes de comprar", "Compara precios de productos en la Feria Uyustus, La Paz.");
         card("Encuentra el mejor precio", "Busca productos y compara cuánto cuesta en diferentes puestos.", "Acceso libre para clientes", null);
         button("Explorar productos", this::abrirBuscador);
+        if (SesionManager.hayJwt(this)) {
+            card("Sesión Auth0 activa", SesionManager.getEmail(this), "Rol: " + SesionManager.getRol(this), null);
+            secondary("Cerrar sesión", () -> { SesionManager.cerrarSesion(this); showHome(); });
+        } else if (AuthManager.disponible()) {
+            button("Iniciar sesión con Auth0", this::abrirLoginAuth0);
+        }
         secondary("Ingresar como vendedor", this::showSellerLogin);
         secondary("Ingresar como administrador", this::showAdminLogin);
         gap(18); TextView info = text("¿Cómo funciona?", 18, DARK, true); page.addView(info);
@@ -110,6 +120,16 @@ public class MainActivity extends AppCompatActivity {
 
     private void abrirBuscador() {
         startActivity(new Intent(this, SearchActivity.class));
+    }
+
+    private void abrirLoginAuth0() {
+        startActivityForResult(new Intent(this, LoginActivity.class), REQ_LOGIN);
+    }
+
+    @Override
+    protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+        super.onActivityResult(requestCode, resultCode, data);
+        if (requestCode == REQ_LOGIN && resultCode == RESULT_OK) showHome();
     }
 
     private void showCatalog() {
