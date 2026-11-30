@@ -165,10 +165,33 @@ Con el ID token de Auth0 la consulta devuelve **200**; sin él, o con el integra
 
 ## 4. Google Maps
 
-1. Google Cloud Console > APIs & Services > Credentials: crear una API key.
-2. Habilitar **Maps SDK for Android** y restringir la key por aplicación (package `com.umsa.cotizador.app` + SHA256).
-3. Colocarla en `maps.apiKey` de `local.properties`.
-4. Sin key, `Configuracion.hayMapa()` es `false` y el mapa muestra las referencias de texto.
+Fuente: [SDK de Maps para Android — Configura tu proyecto](https://developers.google.com/maps/documentation/android-sdk/config?hl=es-419) y [Usa claves de API](https://developers.google.com/maps/documentation/android-sdk/get-api-key?hl=es-419).
+
+1. Verifica que el proyecto de Google Cloud tenga **facturación habilitada**.
+2. Habilita la API:
+   ```text
+   https://console.cloud.google.com/apis/library/maps-android-backend.googleapis.com
+   ```
+   El botón debe decir **Manage** (si dice **Enable**, haz clic). Equivalente con CLI:
+   ```bash
+   gcloud services enable --project "PROJECT" "maps-android-backend.googleapis.com"
+   ```
+3. Crea la key en:
+   ```text
+   https://console.cloud.google.com/google/maps-apis/credentials
+   ```
+   **Create credentials → API key**. En *Select API restrictions* deja solamente **Maps SDK for Android**.
+4. Restringe también por aplicación (**Application restrictions → Android apps**):
+   - Package: `com.umsa.cotizador.app`
+   - SHA256: `EB:AE:09:B4:DD:70:14:D5:E1:28:76:A1:15:58:17:15:F4:DD:C3:7D:04:3A:6D:84:60:DC:E1:C2:FD:25:1D:D4`
+5. Copia la key (empieza con `AIza…`) a `local.properties`:
+   ```properties
+   maps.apiKey=AIza...
+   ```
+   El proyecto usa directamente `local.properties` como fuente del placeholder `${mapsApiKey}` y de `BuildConfig.MAPS_API_KEY`; no necesita el plugin `secrets-gradle-plugin`. `local.properties` está en `.gitignore`.
+6. El emulador debe tener **Google APIs / Google Play** (no un system image genérico), porque Maps SDK requiere Google Play services.
+
+> Una key de SerpApi (64 caracteres hexadecimales) no sirve aquí. Sin `maps.apiKey`, `Configuracion.hayMapa()` es `false` y la app muestra las referencias de texto.
 
 ---
 
