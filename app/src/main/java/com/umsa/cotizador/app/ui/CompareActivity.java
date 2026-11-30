@@ -57,6 +57,17 @@ public final class CompareActivity extends AppCompatActivity {
                 deseos.agregar(publicacion);
                 Toast.makeText(CompareActivity.this, "Agregado a la lista de deseos", Toast.LENGTH_SHORT).show();
             }
+
+            @Override
+            public void valorar(Publicacion publicacion) {
+                Intent i = new Intent(CompareActivity.this, ValorarActivity.class);
+                i.putExtra(ValorarActivity.EXTRA_ID_PRODUCTO, publicacion.getIdProducto());
+                i.putExtra(ValorarActivity.EXTRA_ID_PUBLICACION, publicacion.getId());
+                i.putExtra(ValorarActivity.EXTRA_ID_NEGOCIO, publicacion.getIdNegocio());
+                i.putExtra(ValorarActivity.EXTRA_NOMBRE_PRODUCTO, publicacion.getNombreProducto());
+                i.putExtra(ValorarActivity.EXTRA_NOMBRE_NEGOCIO, publicacion.getNombreNegocio());
+                startActivity(i);
+            }
         });
         RecyclerView rv = findViewById(R.id.rvComparacion);
         rv.setLayoutManager(new LinearLayoutManager(this));

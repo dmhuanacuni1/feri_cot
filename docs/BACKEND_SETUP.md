@@ -113,12 +113,39 @@ Verificación rápida (REST):
 ```text
 GET https://bghqythqqiybalylcuos.supabase.co/rest/v1/publicaciones?select=id_publicacion&limit=1
 apikey: sb_publishable_-49hbrkWBbG9YgOzkEsPSQ_lIcQQmTn
-Authorization: Bearer sb_publishable_-49hbrkWBbG9YgOzkEsPSQ_lIcQQmTn
 ```
 
 Antes del SQL devuelve **404**; después debe devolver **200** con `[]` (o filas).
 
-### 3.2 Third-party Auth con Auth0
+> La publishable key va **solo** en `apikey`. Nunca debe enviarse como `Authorization: Bearer`.
+
+### 3.2 Migración fase 2 (roles, calificaciones, fotos y RPCs)
+
+Después de `schema.sql`, ejecuta [`supabase/migracion_fase2.sql`](../supabase/migracion_fase2.sql) en el mismo **SQL Editor**. El script es idempotente.
+
+Incluye:
+
+- `es_admin()` / `es_vendedor()` con el rol efectivo del JWT y de `public.usuarios.id_rol`.
+- Triggers para crear/actualizar `public.usuarios` al iniciar sesión y para mantener `actualizado_en`.
+- Políticas RLS de vendedor y administrador para negocios, publicaciones, productos, fotos, calificaciones, comentarios y reportes.
+- Políticas de Storage por carpeta (`<id_usuario>/<archivo>`).
+- Índices de catálogo y RPCs atómicas:
+  - `reemplazar_lista_deseos`
+  - `crear_producto_publicacion`
+  - `actualizar_producto_publicacion` (incluye `p_id_categoria`)
+
+Verificación de que los RPCs quedaron desplegados (debe responder **200**, no 404 `PGRST202`):
+
+```text
+POST /rest/v1/rpc/reemplazar_lista_deseos
+POST /rest/v1/rpc/crear_producto_publicacion
+POST /rest/v1/rpc/actualizar_producto_publicacion
+apikey: sb_publishable_-49hbrkWBbG9YgOzkEsPSQ_lIcQQmTn
+```
+
+Sin JWT pueden responder con un error de permisos o de parámetros; lo importante es que la función exista (no `PGRST202`).
+
+### 3.3 Third-party Auth con Auth0
 
 1. Supabase Dashboard > **Authentication > Sign In / Providers > Third-party Auth** (o *Authentication settings > Third-Party Auth*).
 2. Add integration > **Auth0**.
@@ -145,9 +172,9 @@ tenant_region = "us"
 
 > La app envía el **ID token** de Auth0 como `Authorization: Bearer <id_token>` a PostgREST y Storage. Sin el claim `role=authenticated`, Supabase aplicaría el rol `anon` y las políticas de usuario no funcionarían.
 
-### 3.3 Datos de prueba
+### 3.4 Datos de prueba
 
-El catálogo local de demostración ya funciona sin backend. Para ver datos reales, inserta negocio aprobado, producto con categoría y publicación activa desde SQL Editor (o desde el panel de vendedor cuando se migre). Las políticas RLS solo muestran al comprador los negocios `APROBADO` y las publicaciones `ACTIVO`.
+El catálogo local de demostración ya funciona sin backend. Para ver datos reales, inserta negocios, productos y publicaciones desde el panel de vendedor (`SellerActivity`) o desde SQL Editor. Las políticas RLS solo muestran al comprador los negocios `APROBADO` y las publicaciones `ACTIVO`; un administrador debe aprobarlos desde `AdminActivity`.
 
 `supabase/seed.sql` ya fue ejecutado. La verificación esperada por REST es:
 
@@ -162,7 +189,31 @@ Con el ID token de Auth0 la consulta devuelve **200**; sin él, o con el integra
 
 ---
 
-## 4. Mapa (OpenStreetMap, sin API key)
+## 4. Roles y primer administrador
+
+El rol efectivo de la app se obtiene, en este orden:
+
+1. Claim `app_role` del ID token (`Comprador`, `Vendedor`, `Administrador`).
+2. Claim `https://uyustus.bo/role`.
+3. Columna `public.usuarios.id_rol`.
+
+El rol de Auth0 no se deduce del correo: se configura en la Action `Agregar roles Supabase` (ver 2.3) a partir de `app_metadata.role`.
+
+- Un **Comprador** puede activarse como **Vendedor** desde su panel; es una acción propia permitida por RLS.
+- Solo un **Administrador** puede asignar el rol Administrador, desde `AdminActivity` o con SQL.
+- Para promover al primer administrador, inicia sesión una vez con esa cuenta (para que exista su fila) y luego ejecuta en **SQL Editor**:
+
+```sql
+update public.usuarios
+   set id_rol = 'Administrador'
+ where correo = 'admin@tu-dominio.com';
+```
+
+Cierra y abre sesión (o vuelve a la pantalla principal) para que `MainActivity` resincronice el perfil y muestre el panel de administración.
+
+---
+
+## 5. Mapa (OpenStreetMap, sin API key)
 
 El mapa usa la misma base que el proyecto *Sistema de Incendios* (Análisis II): **Leaflet + teselas de OpenStreetMap**. En Android se usa el equivalente nativo `org.osmdroid:osmdroid-android:6.1.20`, que consume `tile.openstreetmap.org`, así que **no hay que crear ni pegar ninguna key**.
 
@@ -175,7 +226,7 @@ El mapa usa la misma base que el proyecto *Sistema de Incendios* (Análisis II):
 
 ---
 
-## 5. Ejecutar y comprobar
+## 6. Ejecutar y comprobar
 
 ```powershell
 .\gradlew.bat --no-daemon assembleDebug lintDebug testDebugUnitTest
@@ -187,8 +238,11 @@ Flujo esperado en el dispositivo:
 2. Universal Login (Chrome Custom Tab) → retorno al callback `https://.../android/com.umsa.cotizador.app/callback`.
 3. `AuthManager` guarda el ID token; `RepositorioSupabase` consulta PostgREST con ese JWT.
 4. Búsqueda, comparación y mapa usan filas reales de Supabase.
+5. **Vendedor:** desde su panel registra el negocio (marcador OSM + referencia), publica un producto con precio, stock, características y fotos, y puede editarlo o eliminarlo.
+6. **Administrador:** aprueba negocios, verifica publicaciones, cambia roles y gestiona reportes.
+7. **Comprador autenticado:** en el detalle de una publicación califica (1–5, una sola vez por producto), comenta precio/existencia/veracidad y puede reportar.
 
-Si aparece `Supabase respondió 404 ... Ejecuta supabase/schema.sql`, significa que el SQL del paso 3.1 aún no se aplicó. Si aparece `401`, revisa el integration third-party y el claim `role`.
+Si aparece `Supabase respondió 404 ... Ejecuta supabase/schema.sql`, significa que el SQL del paso 3.1 aún no se aplicó. Si un RPC responde 404 `PGRST202`, falta ejecutar `supabase/migracion_fase2.sql` (paso 3.2). Si aparece `401`, revisa el integration third-party y el claim `role`.
 
 ### `PGRST303: JWT claims validation or parsing failed`
 

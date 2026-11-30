@@ -7,6 +7,7 @@ import android.os.Build;
 import android.os.Bundle;
 import android.view.View;
 import android.widget.AdapterView;
+import android.widget.Button;
 import android.widget.EditText;
 import android.widget.Spinner;
 import android.widget.TextView;
@@ -19,6 +20,7 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.umsa.cotizador.app.R;
 import com.umsa.cotizador.app.data.ContadorCotizaciones;
+import com.umsa.cotizador.app.data.SesionManager;
 import com.umsa.cotizador.app.model.Publicacion;
 import com.umsa.cotizador.app.util.Formato;
 import com.umsa.cotizador.app.util.OrdenadorPublicaciones;
@@ -32,6 +34,7 @@ import java.util.List;
 public final class SearchActivity extends AppCompatActivity {
     private static final int REQ_LOGIN = 101;
     private static final int REQ_NOTIFICACION = 102;
+    private static final int REQ_LOGIN_VALORAR = 103;
 
     private CatalogoViewModel catalogo;
     private DeseosViewModel deseos;
@@ -44,6 +47,7 @@ public final class SearchActivity extends AppCompatActivity {
     private String consultaPendiente = "";
     private double minimoPendiente = 0;
     private double maximoPendiente = 0;
+    private Publicacion publicacionPendienteValorar;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -78,6 +82,11 @@ public final class SearchActivity extends AppCompatActivity {
                         "Agregado a la lista de deseos: " + publicacion.getNombreProducto(),
                         Toast.LENGTH_SHORT).show();
             }
+
+            @Override
+            public void valorar(Publicacion publicacion) {
+                abrirValoracion(publicacion);
+            }
         });
 
         RecyclerView rv = findViewById(R.id.rvResultados);
@@ -88,6 +97,16 @@ public final class SearchActivity extends AppCompatActivity {
         catalogo.getError().observe(this, mensaje -> {
             if (mensaje != null && !mensaje.isEmpty()) tvMensaje.setText(mensaje);
         });
+
+        Button btnCargarMas = findViewById(R.id.btnCargarMas);
+        catalogo.getHayMas().observe(this,
+                hay -> btnCargarMas.setVisibility(Boolean.TRUE.equals(hay) ? View.VISIBLE : View.GONE));
+        catalogo.getCargandoMas().observe(this, cargando -> {
+            btnCargarMas.setEnabled(!Boolean.TRUE.equals(cargando));
+            btnCargarMas.setText(Boolean.TRUE.equals(cargando)
+                    ? "Cargando…" : "Cargar más resultados");
+        });
+        btnCargarMas.setOnClickListener(v -> catalogo.cargarMas());
 
         findViewById(R.id.btnBuscar).setOnClickListener(v -> buscarDesdeUi());
         findViewById(R.id.btnLista).setOnClickListener(v ->
@@ -164,6 +183,21 @@ public final class SearchActivity extends AppCompatActivity {
         startActivity(i);
     }
 
+    private void abrirValoracion(Publicacion publicacion) {
+        if (!SesionManager.estaAutenticado(this)) {
+            publicacionPendienteValorar = publicacion;
+            startActivityForResult(new Intent(this, LoginActivity.class), REQ_LOGIN_VALORAR);
+            return;
+        }
+        Intent i = new Intent(this, ValorarActivity.class);
+        i.putExtra(ValorarActivity.EXTRA_ID_PRODUCTO, publicacion.getIdProducto());
+        i.putExtra(ValorarActivity.EXTRA_ID_PUBLICACION, publicacion.getId());
+        i.putExtra(ValorarActivity.EXTRA_ID_NEGOCIO, publicacion.getIdNegocio());
+        i.putExtra(ValorarActivity.EXTRA_NOMBRE_PRODUCTO, publicacion.getNombreProducto());
+        i.putExtra(ValorarActivity.EXTRA_NOMBRE_NEGOCIO, publicacion.getNombreNegocio());
+        startActivity(i);
+    }
+
     @Override
     protected void onActivityResult(int requestCode, int resultCode, Intent data) {
         super.onActivityResult(requestCode, resultCode, data);
@@ -171,6 +205,12 @@ public final class SearchActivity extends AppCompatActivity {
             etBuscar.setText(consultaPendiente);
             ejecutarBusqueda(consultaPendiente, minimoPendiente, maximoPendiente);
             Toast.makeText(this, "Sesión iniciada. Retomamos tu búsqueda.", Toast.LENGTH_SHORT).show();
+        }
+        if (requestCode == REQ_LOGIN_VALORAR && resultCode == RESULT_OK
+                && publicacionPendienteValorar != null) {
+            Publicacion pendiente = publicacionPendienteValorar;
+            publicacionPendienteValorar = null;
+            abrirValoracion(pendiente);
         }
     }
 }

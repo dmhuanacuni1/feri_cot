@@ -16,6 +16,12 @@ public final class Publicacion {
     private final double precio;
     private final int stock;
     private boolean masBarata;
+    private boolean verificado;
+    private String caracteristicas = "";
+    private String imagenUrl = "";
+    private double promedioCalificacion;
+    private int numCalificaciones;
+    private String estado = "ACTIVO";
 
     public Publicacion(String id, String idProducto, String nombreProducto, String categoria,
                        String descripcionProducto, String idNegocio, String nombreNegocio,
@@ -51,4 +57,26 @@ public final class Publicacion {
     public int getStock() { return stock; }
     public boolean isMasBarata() { return masBarata; }
     public void setMasBarata(boolean masBarata) { this.masBarata = masBarata; }
+    public boolean isVerificado() { return verificado; }
+    public void setVerificado(boolean verificado) { this.verificado = verificado; }
+    public String getCaracteristicas() { return caracteristicas; }
+    public void setCaracteristicas(String caracteristicas) {
+        this.caracteristicas = caracteristicas == null ? "" : caracteristicas;
+    }
+    public String getImagenUrl() { return imagenUrl; }
+    public void setImagenUrl(String imagenUrl) {
+        this.imagenUrl = imagenUrl == null ? "" : imagenUrl;
+    }
+    public double getPromedioCalificacion() { return promedioCalificacion; }
+    public void setPromedioCalificacion(double promedioCalificacion) {
+        this.promedioCalificacion = promedioCalificacion;
+    }
+    public int getNumCalificaciones() { return numCalificaciones; }
+    public void setNumCalificaciones(int numCalificaciones) {
+        this.numCalificaciones = numCalificaciones;
+    }
+    public String getEstado() { return estado; }
+    public void setEstado(String estado) {
+        this.estado = estado == null || estado.isEmpty() ? "ACTIVO" : estado;
+    }
 }

@@ -105,7 +105,11 @@ public final class MapActivity extends AppCompatActivity {
     }
 
     private void dibujarMarcadores() {
-        if (mapa == null || publicaciones.isEmpty()) return;
+        if (mapa == null) return;
+        if (publicaciones.isEmpty()) {
+            aviso.setText("No hay puestos aprobados con este producto.");
+            return;
+        }
         try {
             mapa.getOverlays().clear();
             List<GeoPoint> puntos = new ArrayList<>();
