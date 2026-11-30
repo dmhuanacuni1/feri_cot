@@ -3,7 +3,7 @@
 Sistema para cotizar y ubicar productos en mercados y multitiendas de la Feria Uyustus (La Paz).
 Proyecto de **Sistemas Móviles II — UMSA**, desarrollado con metodología DevOps.
 
-## Estado actual (v0.3.0 en desarrollo, rama `feature/supabase-auth0`)
+## Estado actual (v0.3.0 en preparación, rama `develop`)
 
 ### Ya implementado
 - **DevOps:** repositorio GitHub, Git Flow (`main` / `develop` / `feature/*`), GitHub Actions con JDK 17 + Android SDK + Gradle 8.13 (`assembleDebug`, `lintDebug`, `testDebugUnitTest`), wrapper versionado.
@@ -11,12 +11,10 @@ Proyecto de **Sistemas Móviles II — UMSA**, desarrollado con metodología Dev
 - **Comprador (sin login):** búsqueda por producto/categoría, filtro por rango de precio, orden menor↔mayor, comparación entre puestos con resaltado del más barato, mapa filtrado, lista de deseos con cantidades/subtotales/total y exportación a PDF.
 - **Límite anónimo:** 3 cotizaciones contadas en `SharedPreferences`; en la 3ª se solicita acceso y se retoma la búsqueda. Recordatorio local con `WorkManager` a las 24 h de la primera cotización.
 - **Vendedor y administrador:** se conserva el panel de demostración original (pendiente de migrar a MVVM/backend).
-- **Backend (en integración):** Universal Login de Auth0 con PKCE y **ID token** enviado como JWT a Supabase; consultas PostgREST con RLS y timeouts de 3 s; esquema SQL y bucket de Storage versionados.
+- **Backend integrado y verificado:** Universal Login de Auth0 con PKCE y **ID token** enviado como JWT a Supabase; consultas PostgREST con RLS y timeouts de 3 s; esquema SQL y bucket de Storage versionados. El botón **Iniciar sesión con Auth0** está en la pantalla principal y también aparece al agotar las 3 cotizaciones anónimas.
 
 ### Pendiente (siguientes incrementos)
-- Aplicar `supabase/schema.sql` y habilitar Third-party Auth en el dashboard (ver [BACKEND_SETUP.md](docs/BACKEND_SETUP.md)).
-- Configurar la Action de Auth0 con `role=authenticated` y `app_role`, callbacks y Android App Links.
-- API key de Google Maps (sin key se muestran referencias de texto).
+- API key de **Google Maps** (sin key se muestran referencias de texto). Una key de SerpApi no es válida para el SDK de Google Maps.
 - Migrar la lista de deseos y el panel vendedor/admin a Supabase.
 - Calificaciones (1–5, una por usuario/producto), comentarios y reportes administrativos.
 
@@ -28,6 +26,21 @@ Proyecto de **Sistemas Móviles II — UMSA**, desarrollado con metodología Dev
 2. Opcionalmente agrega Supabase, Auth0 y Google Maps. **Nunca versiones `local.properties`** (está en `.gitignore`). La configuración de los dashboards está en [docs/BACKEND_SETUP.md](docs/BACKEND_SETUP.md).
 3. Abre la carpeta que contiene `settings.gradle` en Android Studio (JDK 17, SDK 36).
 4. Compila: `./gradlew assembleDebug` o `gradlew.bat assembleDebug` en Windows.
+
+### ¿Archivos "duplicados"?
+
+No hay actividades ni layouts repetidos. Los nombres parecidos corresponden a capas distintas:
+
+| Ruta | Contenido |
+| --- | --- |
+| `app/src/main/java/.../auth/` | `AuthManager` (PKCE con Auth0) |
+| `app/src/main/java/.../data/` | `SesionManager`, `ContadorCotizaciones`, repositorios local/Supabase y proveedor |
+| `app/src/main/java/.../ui/` | Activities y adaptadores (`LoginActivity`, `SearchActivity`, etc.) |
+| `app/src/main/java/.../viewmodel/`, `model/`, `util/`, `worker/` | MVVM, modelos, PDF/formato y notificación |
+| `build/`, `.gradle/` | Carpetas generadas por Gradle; se regeneran, no se editan |
+| `local.properties` / `local.properties.example` | Configuración local real / plantilla versionada |
+
+> Trabaja siempre en `C:\Users\mish1\AndroidStudioProjects\UyustusCotizador`. La carpeta bajo OneDrive quedó como una copia antigua (commit `d11af96`) y **no** tiene estos últimos cambios.
 
 ## Pruebas y CI
 
