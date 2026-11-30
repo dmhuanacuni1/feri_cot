@@ -72,14 +72,20 @@ public final class MapActivity extends AppCompatActivity {
                 .publicacionesDeProducto(idProducto, new Callback<List<Publicacion>>() {
                     @Override
                     public void onExito(List<Publicacion> lista) {
-                        publicaciones.clear();
-                        publicaciones.addAll(lista);
-                        dibujarMarcadores();
+                        // OkHttp responde en un hilo de fondo: la UI solo se toca en el principal.
+                        runOnUiThread(() -> {
+                            publicaciones.clear();
+                            publicaciones.addAll(lista);
+                            dibujarMarcadores();
+                        });
                     }
 
                     @Override
                     public void onError(String mensaje) {
-                        Toast.makeText(MapActivity.this, mensaje, Toast.LENGTH_SHORT).show();
+                        runOnUiThread(() -> {
+                            aviso.setText(mensaje);
+                            Toast.makeText(MapActivity.this, mensaje, Toast.LENGTH_SHORT).show();
+                        });
                     }
                 });
 
@@ -100,40 +106,44 @@ public final class MapActivity extends AppCompatActivity {
 
     private void dibujarMarcadores() {
         if (mapa == null || publicaciones.isEmpty()) return;
-        mapa.getOverlays().clear();
-        List<GeoPoint> puntos = new ArrayList<>();
+        try {
+            mapa.getOverlays().clear();
+            List<GeoPoint> puntos = new ArrayList<>();
 
-        for (Publicacion p : publicaciones) {
-            GeoPoint punto = new GeoPoint(p.getLatitud(), p.getLongitud());
-            puntos.add(punto);
-            Marker marcador = new Marker(mapa);
-            marcador.setPosition(punto);
-            marcador.setTitle(p.getNombreNegocio());
-            marcador.setSnippet(Formato.dinero(p.getPrecio()));
-            marcador.setOnMarkerClickListener((marker, mapView) -> {
-                new AlertDialog.Builder(MapActivity.this)
-                        .setTitle(p.getNombreNegocio())
-                        .setMessage(p.getDescripcionNegocio() + "\n"
-                                + "Producto: " + p.getNombreProducto() + "\n"
-                                + "Precio: " + Formato.dinero(p.getPrecio()) + "\n"
-                                + "Referencia: " + p.getReferencia())
-                        .setPositiveButton("Cerrar", null)
-                        .setNeutralButton("Agregar a deseos", (dialog, which) -> {
-                            deseos.agregar(p);
-                            Toast.makeText(MapActivity.this, "Agregado a la lista de deseos", Toast.LENGTH_SHORT).show();
-                        })
-                        .show();
-                return true;
-            });
-            mapa.getOverlays().add(marcador);
-        }
+            for (Publicacion p : publicaciones) {
+                GeoPoint punto = new GeoPoint(p.getLatitud(), p.getLongitud());
+                puntos.add(punto);
+                Marker marcador = new Marker(mapa);
+                marcador.setPosition(punto);
+                marcador.setTitle(p.getNombreNegocio());
+                marcador.setSnippet(Formato.dinero(p.getPrecio()));
+                marcador.setOnMarkerClickListener((marker, mapView) -> {
+                    new AlertDialog.Builder(MapActivity.this)
+                            .setTitle(p.getNombreNegocio())
+                            .setMessage(p.getDescripcionNegocio() + "\n"
+                                    + "Producto: " + p.getNombreProducto() + "\n"
+                                    + "Precio: " + Formato.dinero(p.getPrecio()) + "\n"
+                                    + "Referencia: " + p.getReferencia())
+                            .setPositiveButton("Cerrar", null)
+                            .setNeutralButton("Agregar a deseos", (dialog, which) -> {
+                                deseos.agregar(p);
+                                Toast.makeText(MapActivity.this, "Agregado a la lista de deseos", Toast.LENGTH_SHORT).show();
+                            })
+                            .show();
+                    return true;
+                });
+                mapa.getOverlays().add(marcador);
+            }
 
-        if (puntos.size() == 1) {
-            mapa.getController().setCenter(puntos.get(0));
-            mapa.getController().setZoom(16.0);
-        } else {
-            mapa.zoomToBoundingBox(BoundingBox.fromGeoPoints(puntos), true, 80);
+            if (puntos.size() == 1) {
+                mapa.getController().setCenter(puntos.get(0));
+                mapa.getController().setZoom(16.0);
+            } else {
+                mapa.zoomToBoundingBox(BoundingBox.fromGeoPoints(puntos), true, 80);
+            }
+            mapa.invalidate();
+        } catch (Exception e) {
+            aviso.setText("No se pudo dibujar el mapa: " + e.getMessage());
         }
-        mapa.invalidate();
     }
 }
