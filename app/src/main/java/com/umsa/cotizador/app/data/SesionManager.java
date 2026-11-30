@@ -16,6 +16,7 @@ public final class SesionManager {
     private static final String KEY_SUB = "auth0_sub";
     private static final String KEY_EMAIL = "email";
     private static final String KEY_TOKEN = "id_token";
+    private static final String KEY_ID_USUARIO = "id_usuario";
 
     private SesionManager() { }
 
@@ -74,6 +75,18 @@ public final class SesionManager {
         return prefs(c).getString(KEY_EMAIL, "");
     }
 
+    /** UUID de la fila public.usuarios; vacío si aún no se sincronizó. */
+    public static String getIdUsuario(Context c) {
+        return prefs(c).getString(KEY_ID_USUARIO, "");
+    }
+
+    public static void actualizarPerfil(Context c, String idUsuario, String rol) {
+        prefs(c).edit()
+                .putString(KEY_ID_USUARIO, idUsuario == null ? "" : idUsuario)
+                .putString(KEY_ROL, rol == null || rol.isEmpty() ? "Comprador" : rol)
+                .apply();
+    }
+
     /** ID token de Auth0: incluye los custom claims (`role`, `app_role`) que exige Supabase. */
     public static String getToken(Context c) {
         return prefs(c).getString(KEY_TOKEN, "");
@@ -86,7 +99,12 @@ public final class SesionManager {
                 .putString(KEY_EMAIL, email == null ? "" : email)
                 .putString(KEY_ROL, rol == null ? "Comprador" : rol)
                 .putString(KEY_TOKEN, idToken == null ? "" : idToken)
+                .putString(KEY_ID_USUARIO, "")
                 .apply();
+    }
+
+    public static void guardarIdUsuario(Context c, String idUsuario) {
+        prefs(c).edit().putString(KEY_ID_USUARIO, idUsuario == null ? "" : idUsuario).apply();
     }
 
     /** Acceso de demostración sin Auth0: mantiene el comportamiento del proyecto original. */
@@ -99,6 +117,7 @@ public final class SesionManager {
                 .putString(KEY_SUB, "demo|" + correo)
                 .putString(KEY_EMAIL, correo)
                 .putString(KEY_TOKEN, "")
+                .putString(KEY_ID_USUARIO, "")
                 .apply();
     }
 
@@ -108,6 +127,7 @@ public final class SesionManager {
                 .putString(KEY_SUB, "")
                 .putString(KEY_EMAIL, "")
                 .putString(KEY_TOKEN, "")
+                .putString(KEY_ID_USUARIO, "")
                 .apply();
     }
 }

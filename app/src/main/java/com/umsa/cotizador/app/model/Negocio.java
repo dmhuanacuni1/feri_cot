@@ -9,6 +9,9 @@ public final class Negocio {
     private final double longitud;
     private final String referencia;
     private final String estado;
+    private String idUsuario = "";
+    private String correoPropietario = "";
+    private String creadoEn = "";
 
     public Negocio(String id, String nombre, String descripcion, double latitud,
                    double longitud, String referencia, String estado) {
@@ -28,4 +31,12 @@ public final class Negocio {
     public double getLongitud() { return longitud; }
     public String getReferencia() { return referencia; }
     public String getEstado() { return estado; }
+    public String getIdUsuario() { return idUsuario; }
+    public void setIdUsuario(String idUsuario) { this.idUsuario = idUsuario == null ? "" : idUsuario; }
+    public String getCorreoPropietario() { return correoPropietario; }
+    public void setCorreoPropietario(String correoPropietario) {
+        this.correoPropietario = correoPropietario == null ? "" : correoPropietario;
+    }
+    public String getCreadoEn() { return creadoEn; }
+    public void setCreadoEn(String creadoEn) { this.creadoEn = creadoEn == null ? "" : creadoEn; }
 }

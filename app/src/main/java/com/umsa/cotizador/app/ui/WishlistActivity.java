@@ -54,6 +54,9 @@ public final class WishlistActivity extends AppCompatActivity {
         modelo.getTotal().observe(this, total ->
                 ((TextView) findViewById(R.id.tvTotal)).setText(
                         "Total estimado: " + Formato.dinero(total == null ? 0 : total)));
+        modelo.getAviso().observe(this, mensaje ->
+                ((TextView) findViewById(R.id.tvAvisoSync)).setText(
+                        mensaje == null ? "" : mensaje));
 
         findViewById(R.id.btnExportar).setOnClickListener(v -> exportar());
         findViewById(R.id.btnLimpiar).setOnClickListener(v -> new AlertDialog.Builder(this)

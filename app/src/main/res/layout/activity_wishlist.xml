@@ -21,6 +21,14 @@
         android:textSize="12sp"
         android:textColor="#6B7280" />
 
+    <TextView
+        android:id="@+id/tvAvisoSync"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="4dp"
+        android:textSize="11sp"
+        android:textColor="#B45309" />
+
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/rvDeseos"
         android:layout_width="match_parent"
