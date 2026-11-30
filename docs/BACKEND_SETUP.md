@@ -91,6 +91,8 @@ El SDK usa `auth0Scheme=https`, por lo que Android debe verificar el dominio:
    - `role: "authenticated"` (obligatorio para Supabase RLS).
    - `app_role: "Comprador" | "Vendedor" | "Administrador"` (según `app_metadata.role`).
 
+Estado real del tenant: la Action **`Agregar roles Supabase`** ya fue creada, desplegada (`node22`, versión 1) y enlazada al trigger `post-login` mediante la Management API. El callback temporal `http://localhost:8484` usado para probar tokens ya fue removido.
+
 Para probar roles, edita el usuario en Auth0 > User Management > Users > (usuario) > Metadata > `app_metadata`:
 
 ```json
@@ -124,6 +126,13 @@ Antes del SQL devuelve **404**; después debe devolver **200** con `[]` (o filas
 3. Datos del tenant:
    - Tenant: `dev-quhn1hldfndg1yp5`
    - Tenant region: `us` (el dominio termina en `.us.auth0.com`; omítelo si el dashboard no lo pide).
+   - En el formulario **Add new Auth0 connection**, el campo *Auth0 domain name* acepta el valor sin `https://` y sin el sufijo `.auth0.com`, que el dashboard agrega automáticamente. El valor correcto es:
+
+     ```text
+     dev-quhn1hldfndg1yp5.us
+     ```
+
+   > Si se escribe solo `dev-quhn1hldfndg1yp5`, Supabase intenta leer `https://dev-quhn1hldfndg1yp5.auth0.com/.well-known/jwks.json` y falla con `Fetching of the JWT signing keys (JWKS) ... failed`.
 
 Equivalente en `supabase/config.toml` (si se usa CLI):
 
@@ -140,6 +149,17 @@ tenant_region = "us"
 ### 3.3 Datos de prueba
 
 El catálogo local de demostración ya funciona sin backend. Para ver datos reales, inserta negocio aprobado, producto con categoría y publicación activa desde SQL Editor (o desde el panel de vendedor cuando se migre). Las políticas RLS solo muestran al comprador los negocios `APROBADO` y las publicaciones `ACTIVO`.
+
+`supabase/seed.sql` ya fue ejecutado. La verificación esperada por REST es:
+
+```text
+GET /rest/v1/publicaciones?select=precio,negocios(nombre),productos(nombre)&estado=eq.ACTIVO&order=precio.asc
+
+[{"precio":299.00,"negocios":{"nombre":"Puesto 27 - Tools Uyustus"},"productos":{"nombre":"Taladro percutor 800W"}},
+ {"precio":320.00,"negocios":{"nombre":"Puesto 12 - Ferreteria El Tio"},"productos":{"nombre":"Taladro percutor 800W"}}]
+```
+
+Con el ID token de Auth0 la consulta devuelve **200**; sin él, o con el integration deshabilitado, devuelve **401 `No suitable key was found to decode the JWT`**.
 
 ---
 
