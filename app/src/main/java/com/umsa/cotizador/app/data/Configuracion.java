@@ -14,7 +14,5 @@ public final class Configuracion {
         return !BuildConfig.AUTH0_DOMAIN.isEmpty() && !BuildConfig.AUTH0_CLIENT_ID.isEmpty();
     }
 
-    public static boolean hayMapa() {
-        return !BuildConfig.MAPS_API_KEY.isEmpty();
-    }
+    // El mapa usa OpenStreetMap (osmdroid), por lo que no necesita API key.
 }

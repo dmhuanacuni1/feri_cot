@@ -11,5 +11,4 @@ supabase.anon.key=TU_PUBLISHABLE_KEY_O_ANON_KEY
 auth0.domain=TU_TENANT.auth0.com
 auth0.clientId=TU_CLIENT_ID_ANDROID
 
-# Google Maps SDK for Android
-maps.apiKey=TU_API_KEY_DE_GOOGLE_MAPS
+# El mapa usa OpenStreetMap (osmdroid): NO necesita API key.
