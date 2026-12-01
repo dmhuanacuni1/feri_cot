@@ -57,6 +57,15 @@ public final class MisNegociosFragment extends Fragment implements NegocioAdapte
     }
 
     @Override
+    public void onProductos(Negocio negocio) {
+        Bundle argumentos = new Bundle();
+        argumentos.putString(MisProductosFragment.ARG_ID_NEGOCIO, negocio.getId());
+        argumentos.putString(MisProductosFragment.ARG_NOMBRE_NEGOCIO, negocio.getNombre());
+        Navigation.findNavController(requireView())
+                .navigate(R.id.action_mis_negocios_to_productos, argumentos);
+    }
+
+    @Override
     public void onEditar(Negocio negocio) {
         Bundle argumentos = new Bundle();
         argumentos.putString(NegocioFormFragment.ARG_ID, negocio.getId());

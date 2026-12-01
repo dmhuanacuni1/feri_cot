@@ -4,6 +4,9 @@ import java.math.BigDecimal;
 
 /** Validaciones compartidas de usuarios, negocios y catálogo (R01–R17). */
 public final class Validaciones {
+    /** Tamaño máximo permitido por foto subida a Supabase Storage (5 MB). */
+    public static final int MAX_BYTES_IMAGEN = 5 * 1024 * 1024;
+
     private Validaciones() {
         // Utilitario.
     }
@@ -28,5 +31,20 @@ public final class Validaciones {
     public static boolean longitudValida(BigDecimal longitud) {
         return longitud != null && longitud.compareTo(new BigDecimal("-180")) >= 0
                 && longitud.compareTo(new BigDecimal("180")) <= 0;
+    }
+
+    /** Valida que el precio sea mayor o igual a cero según la restricción SQL. */
+    public static boolean precioValido(BigDecimal precio) {
+        return precio != null && precio.compareTo(BigDecimal.ZERO) >= 0;
+    }
+
+    /** Valida que el stock disponible sea mayor o igual a cero. */
+    public static boolean stockValido(int stock) {
+        return stock >= 0;
+    }
+
+    /** Valida que la imagen tenga contenido y no supere los 5 MB permitidos. */
+    public static boolean imagenValida(byte[] bytes) {
+        return bytes != null && bytes.length > 0 && bytes.length <= MAX_BYTES_IMAGEN;
     }
 }

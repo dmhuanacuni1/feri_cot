@@ -20,6 +20,9 @@ import java.util.Locale;
 public final class NegocioAdapter extends RecyclerView.Adapter<NegocioAdapter.NegocioViewHolder> {
     /** Callback de interacción con cada fila. */
     public interface OnNegocioClickListener {
+        /** Abre el catálogo de productos del negocio. */
+        void onProductos(Negocio negocio);
+
         /** Abre el formulario con los datos del negocio. */
         void onEditar(Negocio negocio);
 
@@ -70,6 +73,7 @@ public final class NegocioAdapter extends RecyclerView.Adapter<NegocioAdapter.Ne
         private final TextView direccion;
         private final TextView estado;
         private final TextView coordenadas;
+        private final MaterialButton productos;
         private final MaterialButton editar;
         private final MaterialButton eliminar;
 
@@ -80,6 +84,7 @@ public final class NegocioAdapter extends RecyclerView.Adapter<NegocioAdapter.Ne
             direccion = vista.findViewById(R.id.tvDireccionNegocio);
             estado = vista.findViewById(R.id.tvEstadoNegocio);
             coordenadas = vista.findViewById(R.id.tvCoordenadasNegocio);
+            productos = vista.findViewById(R.id.btnProductosNegocio);
             editar = vista.findViewById(R.id.btnEditarNegocio);
             eliminar = vista.findViewById(R.id.btnEliminarNegocio);
         }
@@ -91,6 +96,7 @@ public final class NegocioAdapter extends RecyclerView.Adapter<NegocioAdapter.Ne
             estado.setText(negocio.getEstado());
             coordenadas.setText(String.format(Locale.US, "%.6f, %.6f",
                     negocio.latitudDouble(), negocio.longitudDouble()));
+            productos.setOnClickListener(v -> listener.onProductos(negocio));
             editar.setOnClickListener(v -> listener.onEditar(negocio));
             eliminar.setOnClickListener(v -> listener.onEliminar(negocio));
         }
