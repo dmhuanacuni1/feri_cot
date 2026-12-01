@@ -14,7 +14,7 @@ import com.umsa.cotizador.app.R;
 import com.umsa.cotizador.app.data.model.Rol;
 import com.umsa.cotizador.app.data.model.Usuario;
 import com.umsa.cotizador.app.data.repository.UsuarioRepositoryFactory;
-import com.umsa.cotizador.app.ui.AdminActivity;
+import com.umsa.cotizador.app.ui.admin.AdministracionActivity;
 import com.umsa.cotizador.app.ui.catalogo.BusquedaActivity;
 import com.umsa.cotizador.app.ui.catalogo.NegociosActivity;
 import com.umsa.cotizador.app.viewmodel.UsuarioViewModel;
@@ -74,7 +74,7 @@ public final class AuthActivity extends AppCompatActivity {
         }
         Class<?> destino;
         if (Rol.ADMINISTRADOR.equals(usuario.getRol())) {
-            destino = AdminActivity.class;
+            destino = AdministracionActivity.class;
         } else if (Rol.VENDEDOR.equals(usuario.getRol())) {
             destino = NegociosActivity.class;
         } else {

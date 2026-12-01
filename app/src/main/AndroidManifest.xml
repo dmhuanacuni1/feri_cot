@@ -46,5 +46,6 @@
             android:windowSoftInputMode="adjustResize" />
         <activity android:name=".ui.lista_deseos.ListaDeseosActivity" android:exported="false" />
         <activity android:name=".ui.mapa.MapaActivity" android:exported="false" />
+        <activity android:name=".ui.admin.AdministracionActivity" android:exported="false" />
     </application>
 </manifest>
