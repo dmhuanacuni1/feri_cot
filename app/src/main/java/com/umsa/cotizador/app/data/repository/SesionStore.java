@@ -13,6 +13,9 @@ public interface SesionStore {
     /** Reconstruye las credenciales mínimas para sincronizar al reabrir la app. */
     CredencialesAuth0 credenciales();
 
+    /** UUID de public.usuarios; lo necesitan los módulos de negocios y catálogo. */
+    String idUsuario();
+
     /** Actualiza el UUID y el rol efectivo leídos de Supabase. */
     void actualizarPerfil(String idUsuario, String rol);
 

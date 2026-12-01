@@ -33,6 +33,11 @@ public final class PreferencesSesionStore implements SesionStore {
     }
 
     @Override
+    public String idUsuario() {
+        return SesionManager.getIdUsuario(contexto);
+    }
+
+    @Override
     public void actualizarPerfil(String idUsuario, String rol) {
         SesionManager.actualizarPerfil(contexto, idUsuario, rol);
     }
