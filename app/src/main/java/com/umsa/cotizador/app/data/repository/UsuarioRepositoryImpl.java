@@ -2,6 +2,8 @@ package com.umsa.cotizador.app.data.repository;
 
 import android.app.Activity;
 
+import androidx.annotation.Nullable;
+
 import com.umsa.cotizador.app.data.Callback;
 import com.umsa.cotizador.app.data.model.CredencialesAuth0;
 import com.umsa.cotizador.app.data.model.Rol;
@@ -39,11 +41,18 @@ public final class UsuarioRepositoryImpl implements UsuarioRepository {
 
     @Override
     public void iniciarSesion(Activity actividad, Callback<Usuario> callback) {
+        iniciarSesion(actividad, null, callback);
+    }
+
+    @Override
+    public void iniciarSesion(Activity actividad, @Nullable String rolSolicitado,
+                              Callback<Usuario> callback) {
         autenticacion.iniciarSesion(actividad, new Callback<CredencialesAuth0>() {
             @Override
             public void onExito(CredencialesAuth0 credenciales) {
-                sesion.guardar(credenciales);
-                sincronizar(credenciales, callback);
+                CredencialesAuth0 conRol = aplicarRolEnCredenciales(credenciales, rolSolicitado);
+                sesion.guardar(conRol);
+                sincronizar(conRol, rolSolicitado, callback);
             }
 
             @Override
@@ -59,34 +68,22 @@ public final class UsuarioRepositoryImpl implements UsuarioRepository {
             dispatcher.ejecutar(() -> callback.onError("No hay sesión iniciada."));
             return;
         }
-        sincronizar(sesion.credenciales(), callback);
+        sincronizar(sesion.credenciales(), null, callback);
     }
 
     @Override
-    public void activarVendedor(Callback<Usuario> callback) {
+    public void seleccionarRolDirecto(String rolSolicitado, Callback<Usuario> callback) {
         if (!sesion.haySesion()) {
-            dispatcher.ejecutar(() -> callback.onError("Inicia sesión primero."));
+            dispatcher.ejecutar(() -> callback.onError("No hay sesión iniciada."));
             return;
         }
-        if (Rol.ADMINISTRADOR.equals(rolActual())) {
-            dispatcher.ejecutar(() ->
-                    callback.onError("El rol Administrador ya tiene permisos superiores."));
+        if (!Rol.COMPRADOR.equals(rolSolicitado) && !Rol.VENDEDOR.equals(rolSolicitado)) {
+            dispatcher.ejecutar(() -> callback.onError("Rol directo no permitido."));
             return;
         }
-        CredencialesAuth0 credenciales = sesion.credenciales();
-        executor.execute(() -> usuariosRemoto.activarVendedor(credenciales,
-                new Callback<Usuario>() {
-                    @Override
-                    public void onExito(Usuario usuario) {
-                        sesion.actualizarPerfil(usuario.getId(), usuario.getRol());
-                        dispatcher.ejecutar(() -> callback.onExito(usuario));
-                    }
-
-                    @Override
-                    public void onError(String mensaje) {
-                        dispatcher.ejecutar(() -> callback.onError(mensaje));
-                    }
-                }));
+        CredencialesAuth0 conRol = aplicarRolEnCredenciales(sesion.credenciales(), rolSolicitado);
+        sesion.guardar(conRol);
+        sincronizar(conRol, rolSolicitado, callback);
     }
 
     @Override
@@ -147,9 +144,18 @@ public final class UsuarioRepositoryImpl implements UsuarioRepository {
         return sesion.credenciales().getRolClaim();
     }
 
-    /** Ejecuta el upsert en segundo plano y actualiza la sesión con el rol de la base. */
-    private void sincronizar(CredencialesAuth0 credenciales, Callback<Usuario> callback) {
-        executor.execute(() -> usuariosRemoto.sincronizar(credenciales, new Callback<Usuario>() {
+    private CredencialesAuth0 aplicarRolEnCredenciales(CredencialesAuth0 base,
+                                                        @Nullable String rolSolicitado) {
+        if (!Rol.COMPRADOR.equals(rolSolicitado) && !Rol.VENDEDOR.equals(rolSolicitado)) {
+            return base;
+        }
+        return new CredencialesAuth0(base.getSub(), base.getCorreo(),
+                rolSolicitado, base.getIdToken());
+    }
+
+    private void sincronizar(CredencialesAuth0 credenciales, @Nullable String rolSolicitado,
+                             Callback<Usuario> callback) {
+        Callback<Usuario> puente = new Callback<Usuario>() {
             @Override
             public void onExito(Usuario usuario) {
                 sesion.actualizarPerfil(usuario.getId(), usuario.getRol());
@@ -160,6 +166,11 @@ public final class UsuarioRepositoryImpl implements UsuarioRepository {
             public void onError(String mensaje) {
                 dispatcher.ejecutar(() -> callback.onError(mensaje));
             }
-        }));
+        };
+        if (rolSolicitado == null) {
+            executor.execute(() -> usuariosRemoto.sincronizar(credenciales, puente));
+        } else {
+            executor.execute(() -> usuariosRemoto.sincronizar(credenciales, rolSolicitado, puente));
+        }
     }
 }

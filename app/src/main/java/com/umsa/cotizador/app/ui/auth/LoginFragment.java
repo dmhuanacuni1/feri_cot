@@ -13,9 +13,10 @@ import androidx.fragment.app.Fragment;
 
 import com.google.android.material.button.MaterialButton;
 import com.umsa.cotizador.app.R;
+import com.umsa.cotizador.app.data.model.Rol;
 import com.umsa.cotizador.app.viewmodel.UsuarioViewModel;
 
-/** Pantalla de acceso con el botón de Auth0 y la opción de entrar sin sesión (R01–R03). */
+/** Pantalla de acceso directo como Comprador o Vendedor con Auth0 PKCE (R01–R03). */
 public final class LoginFragment extends Fragment {
     @Nullable
     @Override
@@ -30,23 +31,36 @@ public final class LoginFragment extends Fragment {
         AuthActivity actividad = (AuthActivity) requireActivity();
         UsuarioViewModel viewModel = actividad.getViewModel();
 
-        MaterialButton botonAuth0 = vista.findViewById(R.id.btnAuth0);
+        MaterialButton botonComprador = vista.findViewById(R.id.btnAuth0);
+        MaterialButton botonVendedor = vista.findViewById(R.id.btnAuth0Vendedor);
         MaterialButton botonAnonimo = vista.findViewById(R.id.btnAnonimo);
         ProgressBar progreso = vista.findViewById(R.id.progressAuth);
         TextView aviso = vista.findViewById(R.id.tvAviso);
 
         boolean disponible = viewModel.proveedorDisponible();
-        botonAuth0.setEnabled(disponible);
+        botonComprador.setEnabled(disponible);
+        botonVendedor.setEnabled(disponible);
         if (!disponible) {
             aviso.setText(R.string.auth_error_config);
         }
 
-        botonAuth0.setOnClickListener(v -> viewModel.iniciarSesion(actividad));
+        String rolPrefijado = actividad.getIntent()
+                .getStringExtra(AuthActivity.EXTRA_ROL_SOLICITADO);
+        if (Rol.VENDEDOR.equals(rolPrefijado)) {
+            botonComprador.setVisibility(View.GONE);
+        } else if (Rol.COMPRADOR.equals(rolPrefijado)) {
+            botonVendedor.setVisibility(View.GONE);
+        }
+
+        botonComprador.setOnClickListener(v -> viewModel.iniciarSesion(actividad, Rol.COMPRADOR));
+        botonVendedor.setOnClickListener(v -> viewModel.iniciarSesion(actividad, Rol.VENDEDOR));
         botonAnonimo.setOnClickListener(v -> actividad.continuarAnonimo());
 
         viewModel.getCargando().observe(getViewLifecycleOwner(), cargando -> {
-            progreso.setVisibility(Boolean.TRUE.equals(cargando) ? View.VISIBLE : View.GONE);
-            botonAuth0.setEnabled(disponible && !Boolean.TRUE.equals(cargando));
+            boolean activo = Boolean.TRUE.equals(cargando);
+            progreso.setVisibility(activo ? View.VISIBLE : View.GONE);
+            botonComprador.setEnabled(disponible && !activo);
+            botonVendedor.setEnabled(disponible && !activo);
         });
         viewModel.getError().observe(getViewLifecycleOwner(), mensaje -> {
             if (mensaje != null && !mensaje.isEmpty()) {

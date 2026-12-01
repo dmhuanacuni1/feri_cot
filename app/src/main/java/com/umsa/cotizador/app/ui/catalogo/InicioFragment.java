@@ -20,7 +20,6 @@ import androidx.navigation.Navigation;
 import com.google.android.material.button.MaterialButton;
 import com.google.android.material.chip.Chip;
 import com.google.android.material.chip.ChipGroup;
-import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.umsa.cotizador.app.R;
 import com.umsa.cotizador.app.data.model.Categoria;
 import com.umsa.cotizador.app.data.model.Rol;
@@ -35,7 +34,7 @@ import java.util.List;
 
 /**
  * Portada principal de Uyustus Cotizador basada en el mockup de Inicio:
- * acceso libre, categorías rápidas, estado de sesión Auth0 y acceso por rol.
+ * acceso libre, categorías rápidas, estado de sesión Auth0 y acceso directo por rol.
  */
 public final class InicioFragment extends Fragment {
     private BusquedaViewModel busquedaViewModel;
@@ -47,6 +46,7 @@ public final class InicioFragment extends Fragment {
     private TextView tvSesionDetalle;
     private MaterialButton btnSesionAccion;
     private ChipGroup grupoCategorias;
+    private String navegacionPendiente;
 
     @Nullable
     @Override
@@ -85,8 +85,14 @@ public final class InicioFragment extends Fragment {
 
         busquedaViewModel.getCategorias().observe(getViewLifecycleOwner(),
                 datos -> poblarCategorias(datos));
-        usuarioViewModel.getUsuario().observe(getViewLifecycleOwner(),
-                u -> actualizarEstadoSesion(u));
+        usuarioViewModel.getUsuario().observe(getViewLifecycleOwner(), u -> {
+            actualizarEstadoSesion(u);
+            if (u != null && Rol.VENDEDOR.equals(navegacionPendiente)
+                    && Rol.VENDEDOR.equals(u.getRol())) {
+                navegacionPendiente = null;
+                startActivity(new Intent(requireContext(), NegociosActivity.class));
+            }
+        });
 
         busquedaViewModel.cargarCategorias();
         actualizarEstadoSesion(usuarioViewModel.getUsuario().getValue());
@@ -165,28 +171,29 @@ public final class InicioFragment extends Fragment {
             return;
         }
         Intent intent = new Intent(requireContext(), AuthActivity.class);
+        intent.putExtra(AuthActivity.EXTRA_ROL_SOLICITADO, Rol.COMPRADOR);
         intent.putExtra(AuthActivity.EXTRA_RETORNO, true);
         startActivity(intent);
     }
 
     private void abrirVendedor() {
         if (!usuarioViewModel.haySesion()) {
-            startActivity(new Intent(requireContext(), AuthActivity.class));
+            Intent intent = new Intent(requireContext(), AuthActivity.class);
+            intent.putExtra(AuthActivity.EXTRA_ROL_SOLICITADO, Rol.VENDEDOR);
+            startActivity(intent);
             return;
         }
         Usuario actual = usuarioViewModel.getUsuario().getValue();
-        String rol = actual == null ? Rol.COMPRADOR : actual.getRol();
-        if (Rol.VENDEDOR.equals(rol)) {
+        if (actual != null && Rol.VENDEDOR.equals(actual.getRol())) {
             startActivity(new Intent(requireContext(), NegociosActivity.class));
             return;
         }
-        new MaterialAlertDialogBuilder(requireContext())
-                .setTitle(R.string.inicio_soy_vendedor)
-                .setMessage(getString(R.string.inicio_requiere_vendedor, rol))
-                .setNegativeButton(android.R.string.cancel, null)
-                .setPositiveButton(R.string.nav_perfil, (d, w) ->
-                        startActivity(new Intent(requireContext(), AuthActivity.class)))
-                .show();
+        if (actual != null && Rol.ADMINISTRADOR.equals(actual.getRol())) {
+            startActivity(new Intent(requireContext(), AdministracionActivity.class));
+            return;
+        }
+        navegacionPendiente = Rol.VENDEDOR;
+        usuarioViewModel.seleccionarRolDirecto(Rol.VENDEDOR);
     }
 
     private void abrirAdmin() {

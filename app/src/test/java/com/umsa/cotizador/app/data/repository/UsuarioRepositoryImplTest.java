@@ -140,33 +140,37 @@ public class UsuarioRepositoryImplTest {
         assertEquals("Comprador", repositorio.rolActual());
     }
 
-    /** Un Comprador puede habilitar su rol Vendedor y actualizar la sesión local. */
+    /** El login directo con rol Vendedor o Comprador envía el rol solicitado al backend. */
     @Test
     @SuppressWarnings("unchecked")
-    public void activarVendedorActualizaPerfilYRechazaAdmin() {
-        when(sesion.haySesion()).thenReturn(true);
-        when(sesion.credenciales()).thenReturn(
-                new CredencialesAuth0("auth0|1", "c@u.bo", "Administrador", "tk"));
+    public void registroDirectoAsignaRolSolicitado() {
+        CredencialesAuth0 credComprador = new CredencialesAuth0(
+                "auth0|sub-1", "vend@uyustus.bo", "Comprador", "jwt-token");
+        doAnswer(inv -> {
+            ((Callback<CredencialesAuth0>) inv.getArgument(1)).onExito(credComprador);
+            return null;
+        }).when(autenticacion).iniciarSesion(isNull(), any());
+        doAnswer(inv -> {
+            ((Callback<Usuario>) inv.getArgument(2)).onExito(USUARIO);
+            return null;
+        }).when(usuariosRemoto).sincronizar(any(), eq("Vendedor"), any());
+
+        AtomicReference<Usuario> resultado = new AtomicReference<>();
+        repositorio.iniciarSesion(null, "Vendedor", new Callback<Usuario>() {
+            @Override public void onExito(Usuario dato) { resultado.set(dato); }
+            @Override public void onError(String mensaje) { }
+        });
+
+        assertEquals("Vendedor", resultado.get().getRol());
+        verify(sesion).actualizarPerfil("uuid-1", "Vendedor");
+
         AtomicReference<String> errorAdmin = new AtomicReference<>();
-        repositorio.activarVendedor(new Callback<Usuario>() {
+        when(sesion.haySesion()).thenReturn(true);
+        repositorio.seleccionarRolDirecto("Administrador", new Callback<Usuario>() {
             @Override public void onExito(Usuario dato) { }
             @Override public void onError(String mensaje) { errorAdmin.set(mensaje); }
         });
-        assertEquals("El rol Administrador ya tiene permisos superiores.", errorAdmin.get());
-
-        when(sesion.credenciales()).thenReturn(CREDENCIALES);
-        doAnswer(inv -> {
-            ((Callback<Usuario>) inv.getArgument(1)).onExito(USUARIO);
-            return null;
-        }).when(usuariosRemoto).activarVendedor(eq(CREDENCIALES), any());
-
-        AtomicReference<Usuario> actualizado = new AtomicReference<>();
-        repositorio.activarVendedor(new Callback<Usuario>() {
-            @Override public void onExito(Usuario dato) { actualizado.set(dato); }
-            @Override public void onError(String mensaje) { }
-        });
-        assertEquals("Vendedor", actualizado.get().getRol());
-        verify(sesion).actualizarPerfil("uuid-1", "Vendedor");
+        assertEquals("Rol directo no permitido.", errorAdmin.get());
     }
 
     /** Valida el formato de correo y actualiza las credenciales guardadas al guardar. */

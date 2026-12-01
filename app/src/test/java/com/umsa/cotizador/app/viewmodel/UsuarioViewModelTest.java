@@ -124,23 +124,22 @@ public class UsuarioViewModelTest {
         assertFalse(viewModel.haySesion());
     }
 
-    /** Activar vendedor y actualizar correo publican el usuario nuevo y aviso en la UI. */
+    /** El acceso directo como Vendedor y la actualización de correo publican el usuario. */
     @Test
     @SuppressWarnings("unchecked")
-    public void activarVendedorYActualizarCorreoPublicanAviso() {
+    public void registroDirectoVendedorYActualizarCorreoFuncionan() {
         Usuario vendedor = new Usuario("uuid-1", "auth0|1", "nuevo@uyustus.bo",
                 "Vendedor", "Activo");
         doAnswer(inv -> {
-            ((Callback<Usuario>) inv.getArgument(0)).onExito(vendedor);
+            ((Callback<Usuario>) inv.getArgument(2)).onExito(vendedor);
             return null;
-        }).when(repositorio).activarVendedor(any());
+        }).when(repositorio).iniciarSesion(isNull(), eq("Vendedor"), any());
         doAnswer(inv -> {
             ((Callback<Usuario>) inv.getArgument(1)).onExito(vendedor);
             return null;
         }).when(repositorio).actualizarCorreo(eq("nuevo@uyustus.bo"), any());
 
-        viewModel.activarVendedor();
-        assertEquals("Cuenta activada como Vendedor", viewModel.getAviso().getValue());
+        viewModel.iniciarSesion(null, "Vendedor");
         assertEquals("Vendedor", viewModel.getUsuario().getValue().getRol());
 
         viewModel.actualizarCorreo("nuevo@uyustus.bo");

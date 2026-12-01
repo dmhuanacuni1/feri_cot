@@ -23,17 +23,12 @@ begin
   end if;
 
   if new.id_rol is distinct from old.id_rol and not public.es_admin() then
-    if (
-         current_setting('app.permitir_activar_vendedor', true) = 'on'
-         or coalesce(auth.jwt() ->> 'app_role', '') = 'Vendedor'
-         or coalesce(auth.jwt() -> 'app_metadata' ->> 'role', '') = 'Vendedor'
-       )
-       and old.id_rol = 'Comprador'
-       and new.id_rol = 'Vendedor'
-       and old.estado = 'Activo' then
+    if old.estado = 'Activo'
+       and old.id_rol in ('Comprador', 'Vendedor')
+       and new.id_rol in ('Comprador', 'Vendedor') then
       return new;
     end if;
-    raise exception 'Solo un administrador puede cambiar el rol de un usuario';
+    raise exception 'Solo un administrador puede asignar rol Administrador';
   end if;
 
   if new.estado is distinct from old.estado and not public.es_admin() then
