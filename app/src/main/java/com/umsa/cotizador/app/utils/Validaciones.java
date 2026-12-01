@@ -47,4 +47,15 @@ public final class Validaciones {
     public static boolean imagenValida(byte[] bytes) {
         return bytes != null && bytes.length > 0 && bytes.length <= MAX_BYTES_IMAGEN;
     }
+
+    /** Valida que los límites de precio opcionales sean >= 0 y mínimo <= máximo. */
+    public static boolean rangoPreciosValido(BigDecimal minimo, BigDecimal maximo) {
+        if (minimo != null && !precioValido(minimo)) {
+            return false;
+        }
+        if (maximo != null && !precioValido(maximo)) {
+            return false;
+        }
+        return minimo == null || maximo == null || minimo.compareTo(maximo) <= 0;
+    }
 }

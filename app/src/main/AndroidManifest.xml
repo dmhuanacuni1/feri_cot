@@ -42,5 +42,8 @@
         <activity android:name=".ui.LocationPickerActivity" android:exported="false" />
         <activity android:name=".ui.catalogo.NegociosActivity" android:exported="false"
             android:windowSoftInputMode="adjustResize" />
+        <activity android:name=".ui.catalogo.BusquedaActivity" android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+        <activity android:name=".ui.lista_deseos.ListaDeseosActivity" android:exported="false" />
     </application>
 </manifest>

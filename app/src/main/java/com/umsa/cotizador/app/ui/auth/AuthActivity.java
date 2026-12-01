@@ -15,7 +15,7 @@ import com.umsa.cotizador.app.data.model.Rol;
 import com.umsa.cotizador.app.data.model.Usuario;
 import com.umsa.cotizador.app.data.repository.UsuarioRepositoryFactory;
 import com.umsa.cotizador.app.ui.AdminActivity;
-import com.umsa.cotizador.app.ui.SearchActivity;
+import com.umsa.cotizador.app.ui.catalogo.BusquedaActivity;
 import com.umsa.cotizador.app.ui.catalogo.NegociosActivity;
 import com.umsa.cotizador.app.viewmodel.UsuarioViewModel;
 import com.umsa.cotizador.app.viewmodel.UsuarioViewModelFactory;
@@ -62,7 +62,7 @@ public final class AuthActivity extends AppCompatActivity {
 
     /** Acceso libre al catálogo: no crea ni guarda credenciales. */
     public void continuarAnonimo() {
-        startActivity(new Intent(this, SearchActivity.class));
+        startActivity(new Intent(this, BusquedaActivity.class));
         finish();
     }
 
@@ -78,7 +78,7 @@ public final class AuthActivity extends AppCompatActivity {
         } else if (Rol.VENDEDOR.equals(usuario.getRol())) {
             destino = NegociosActivity.class;
         } else {
-            destino = SearchActivity.class;
+            destino = BusquedaActivity.class;
         }
         startActivity(new Intent(this, destino));
         finish();

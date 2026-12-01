@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<navigation xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/nav_busqueda"
+    app:startDestination="@id/busquedaFragment">
+
+    <fragment
+        android:id="@+id/busquedaFragment"
+        android:name="com.umsa.cotizador.app.ui.catalogo.BusquedaFragment"
+        android:label="@string/busqueda_titulo"
+        android:layout="@layout/fragment_busqueda">
+        <action
+            android:id="@+id/action_busqueda_to_detalle"
+            app:destination="@id/detalleBusquedaFragment" />
+        <action
+            android:id="@+id/action_busqueda_to_comparacion"
+            app:destination="@id/comparacionFragment" />
+    </fragment>
+
+    <fragment
+        android:id="@+id/detalleBusquedaFragment"
+        android:name="com.umsa.cotizador.app.ui.catalogo.DetalleBusquedaFragment"
+        android:label="@string/busqueda_detalle_titulo"
+        android:layout="@layout/fragment_detalle_busqueda">
+        <action
+            android:id="@+id/action_detalle_to_comparacion"
+            app:destination="@id/comparacionFragment" />
+    </fragment>
+
+    <fragment
+        android:id="@+id/comparacionFragment"
+        android:name="com.umsa.cotizador.app.ui.catalogo.ComparacionFragment"
+        android:label="@string/comparacion_titulo"
+        android:layout="@layout/fragment_comparacion" />
+
+</navigation>
