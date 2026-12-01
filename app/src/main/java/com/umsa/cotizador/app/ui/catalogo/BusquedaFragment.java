@@ -31,7 +31,6 @@ import com.umsa.cotizador.app.data.model.Negocio;
 import com.umsa.cotizador.app.data.model.Producto;
 import com.umsa.cotizador.app.data.model.Publicacion;
 import com.umsa.cotizador.app.data.model.ResultadoBusqueda;
-import com.umsa.cotizador.app.ui.CompareActivity;
 import com.umsa.cotizador.app.ui.MapActivity;
 import com.umsa.cotizador.app.ui.WishlistActivity;
 import com.umsa.cotizador.app.ui.auth.AuthActivity;
@@ -225,10 +224,12 @@ public final class BusquedaFragment extends Fragment
 
     @Override
     public void onComparar(ResultadoBusqueda resultado) {
-        Intent intent = new Intent(requireContext(), CompareActivity.class);
-        intent.putExtra(CompareActivity.EXTRA_ID_PRODUCTO,
-                resultado.getPublicacion().getProducto().getId());
-        startActivity(intent);
+        Producto producto = resultado.getPublicacion().getProducto();
+        Bundle argumentos = new Bundle();
+        argumentos.putString(ComparacionFragment.ARG_ID_PRODUCTO, producto.getId());
+        argumentos.putString(ComparacionFragment.ARG_NOMBRE_PRODUCTO, producto.getNombre());
+        Navigation.findNavController(requireView())
+                .navigate(R.id.action_busqueda_to_comparacion, argumentos);
     }
 
     @Override

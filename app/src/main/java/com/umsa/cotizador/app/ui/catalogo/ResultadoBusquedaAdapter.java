@@ -40,12 +40,21 @@ public final class ResultadoBusquedaAdapter
 
     private final List<ResultadoBusqueda> resultados;
     private final OnResultadoClickListener listener;
+    private final boolean mostrarComparar;
 
     /** Crea el adapter con su lista inicial y el listener de interacciones. */
     public ResultadoBusquedaAdapter(List<ResultadoBusqueda> resultados,
                                     OnResultadoClickListener listener) {
+        this(resultados, listener, true);
+    }
+
+    /** Crea el adapter permitiendo ocultar el botón Comparar dentro de la vista comparativa. */
+    public ResultadoBusquedaAdapter(List<ResultadoBusqueda> resultados,
+                                    OnResultadoClickListener listener,
+                                    boolean mostrarComparar) {
         this.resultados = resultados == null ? new ArrayList<>() : resultados;
         this.listener = listener;
+        this.mostrarComparar = mostrarComparar;
     }
 
     /** Reemplaza los resultados visibles y actualiza el listado. */
@@ -67,7 +76,7 @@ public final class ResultadoBusquedaAdapter
 
     @Override
     public void onBindViewHolder(@NonNull ResultadoViewHolder titular, int posicion) {
-        titular.bind(resultados.get(posicion), listener);
+        titular.bind(resultados.get(posicion), listener, mostrarComparar);
     }
 
     @Override
@@ -102,7 +111,8 @@ public final class ResultadoBusquedaAdapter
             mapa = vista.findViewById(R.id.btnMapaResultado);
         }
 
-        void bind(ResultadoBusqueda item, OnResultadoClickListener listener) {
+        void bind(ResultadoBusqueda item, OnResultadoClickListener listener,
+                  boolean mostrarComparar) {
             Publicacion publicacion = item.getPublicacion();
             Producto producto = publicacion.getProducto();
             Negocio puesto = item.getNegocio();
@@ -129,6 +139,7 @@ public final class ResultadoBusquedaAdapter
                     : puesto.getNombre() + " · " + direccion);
 
             cargarPortada(publicacion);
+            comparar.setVisibility(mostrarComparar ? View.VISIBLE : View.GONE);
             itemView.setOnClickListener(v -> listener.onDetalle(item));
             comparar.setOnClickListener(v -> listener.onComparar(item));
             mapa.setOnClickListener(v -> listener.onVerMapa(item));

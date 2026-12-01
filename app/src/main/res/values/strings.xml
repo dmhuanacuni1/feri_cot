@@ -75,4 +75,11 @@
     <string name="busqueda_error_precio_invalido">Ingresa valores numéricos válidos en el rango de precios.</string>
     <string name="busqueda_sin_especificaciones">Sin especificaciones registradas.</string>
     <string name="busqueda_stock_disponible">Stock disponible: %1$d</string>
+    <string name="comparacion_titulo">Comparación de precios</string>
+    <string name="comparacion_subtitulo_puestos">%1$d puesto(s) activo(s) ofrecen este producto</string>
+    <string name="comparacion_precio_minimo">Mínimo: %1$s</string>
+    <string name="comparacion_precio_maximo">Máximo: %1$s</string>
+    <string name="comparacion_ahorro">Ahorro potencial: %1$s</string>
+    <string name="comparacion_sin_ahorro">Todos los puestos ofrecen el mismo precio.</string>
+    <string name="comparacion_vacio">No hay ofertas activas disponibles para comparar este producto.</string>
 </resources>

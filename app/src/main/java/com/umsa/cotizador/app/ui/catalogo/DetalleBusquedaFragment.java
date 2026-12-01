@@ -11,10 +11,10 @@ import android.widget.TextView;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
+import androidx.navigation.Navigation;
 
 import com.bumptech.glide.Glide;
 import com.umsa.cotizador.app.R;
-import com.umsa.cotizador.app.ui.CompareActivity;
 import com.umsa.cotizador.app.ui.MapActivity;
 import com.umsa.cotizador.app.util.Formato;
 
@@ -92,10 +92,13 @@ public final class DetalleBusquedaFragment extends Fragment {
                 .setText(args.getString(ARG_DIRECCION, ""));
 
         String idProducto = args.getString(ARG_ID_PRODUCTO, "");
+        String nombreProducto = args.getString(ARG_PRODUCTO, "");
         vista.findViewById(R.id.btnDetalleComparar).setOnClickListener(v -> {
-            Intent intent = new Intent(requireContext(), CompareActivity.class);
-            intent.putExtra(CompareActivity.EXTRA_ID_PRODUCTO, idProducto);
-            startActivity(intent);
+            Bundle comparacionArgs = new Bundle();
+            comparacionArgs.putString(ComparacionFragment.ARG_ID_PRODUCTO, idProducto);
+            comparacionArgs.putString(ComparacionFragment.ARG_NOMBRE_PRODUCTO, nombreProducto);
+            Navigation.findNavController(vista)
+                    .navigate(R.id.action_detalle_to_comparacion, comparacionArgs);
         });
         vista.findViewById(R.id.btnDetalleMapa).setOnClickListener(v -> {
             Intent intent = new Intent(requireContext(), MapActivity.class);
