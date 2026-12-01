@@ -48,6 +48,11 @@ public final class AuthActivity extends AppCompatActivity {
                 Toast.makeText(this, mensaje, Toast.LENGTH_LONG).show();
             }
         });
+        viewModel.getAviso().observe(this, mensaje -> {
+            if (mensaje != null && !mensaje.isEmpty()) {
+                Toast.makeText(this, mensaje, Toast.LENGTH_SHORT).show();
+            }
+        });
         viewModel.restaurarSesion();
     }
 

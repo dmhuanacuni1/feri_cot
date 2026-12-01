@@ -5,6 +5,7 @@ import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.ArgumentMatchers.isNull;
 import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.mock;
@@ -121,5 +122,29 @@ public class UsuarioViewModelTest {
         when(repositorio.haySesion()).thenReturn(false);
         assertTrue(viewModel.proveedorDisponible());
         assertFalse(viewModel.haySesion());
+    }
+
+    /** Activar vendedor y actualizar correo publican el usuario nuevo y aviso en la UI. */
+    @Test
+    @SuppressWarnings("unchecked")
+    public void activarVendedorYActualizarCorreoPublicanAviso() {
+        Usuario vendedor = new Usuario("uuid-1", "auth0|1", "nuevo@uyustus.bo",
+                "Vendedor", "Activo");
+        doAnswer(inv -> {
+            ((Callback<Usuario>) inv.getArgument(0)).onExito(vendedor);
+            return null;
+        }).when(repositorio).activarVendedor(any());
+        doAnswer(inv -> {
+            ((Callback<Usuario>) inv.getArgument(1)).onExito(vendedor);
+            return null;
+        }).when(repositorio).actualizarCorreo(eq("nuevo@uyustus.bo"), any());
+
+        viewModel.activarVendedor();
+        assertEquals("Cuenta activada como Vendedor", viewModel.getAviso().getValue());
+        assertEquals("Vendedor", viewModel.getUsuario().getValue().getRol());
+
+        viewModel.actualizarCorreo("nuevo@uyustus.bo");
+        assertEquals("Correo de contacto actualizado", viewModel.getAviso().getValue());
+        assertEquals("nuevo@uyustus.bo", viewModel.getUsuario().getValue().getCorreo());
     }
 }

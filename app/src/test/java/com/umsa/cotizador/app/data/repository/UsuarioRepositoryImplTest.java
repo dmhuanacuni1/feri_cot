@@ -139,4 +139,63 @@ public class UsuarioRepositoryImplTest {
         when(sesion.credenciales()).thenReturn(new CredencialesAuth0("", "", "Comprador", ""));
         assertEquals("Comprador", repositorio.rolActual());
     }
+
+    /** Un Comprador puede habilitar su rol Vendedor y actualizar la sesión local. */
+    @Test
+    @SuppressWarnings("unchecked")
+    public void activarVendedorActualizaPerfilYRechazaAdmin() {
+        when(sesion.haySesion()).thenReturn(true);
+        when(sesion.credenciales()).thenReturn(
+                new CredencialesAuth0("auth0|1", "c@u.bo", "Administrador", "tk"));
+        AtomicReference<String> errorAdmin = new AtomicReference<>();
+        repositorio.activarVendedor(new Callback<Usuario>() {
+            @Override public void onExito(Usuario dato) { }
+            @Override public void onError(String mensaje) { errorAdmin.set(mensaje); }
+        });
+        assertEquals("El rol Administrador ya tiene permisos superiores.", errorAdmin.get());
+
+        when(sesion.credenciales()).thenReturn(CREDENCIALES);
+        doAnswer(inv -> {
+            ((Callback<Usuario>) inv.getArgument(1)).onExito(USUARIO);
+            return null;
+        }).when(usuariosRemoto).activarVendedor(eq(CREDENCIALES), any());
+
+        AtomicReference<Usuario> actualizado = new AtomicReference<>();
+        repositorio.activarVendedor(new Callback<Usuario>() {
+            @Override public void onExito(Usuario dato) { actualizado.set(dato); }
+            @Override public void onError(String mensaje) { }
+        });
+        assertEquals("Vendedor", actualizado.get().getRol());
+        verify(sesion).actualizarPerfil("uuid-1", "Vendedor");
+    }
+
+    /** Valida el formato de correo y actualiza las credenciales guardadas al guardar. */
+    @Test
+    @SuppressWarnings("unchecked")
+    public void actualizarCorreoValidaYPersiste() {
+        when(sesion.haySesion()).thenReturn(true);
+        when(sesion.idUsuario()).thenReturn("uuid-1");
+        when(sesion.credenciales()).thenReturn(CREDENCIALES);
+
+        AtomicReference<String> errFormato = new AtomicReference<>();
+        repositorio.actualizarCorreo("invalido", new Callback<Usuario>() {
+            @Override public void onExito(Usuario dato) { }
+            @Override public void onError(String mensaje) { errFormato.set(mensaje); }
+        });
+        assertEquals("Ingresa un correo electrónico válido.", errFormato.get());
+        verify(usuariosRemoto, never()).actualizarCorreo(any(), any(), any());
+
+        doAnswer(inv -> {
+            ((Callback<Void>) inv.getArgument(2)).onExito(null);
+            return null;
+        }).when(usuariosRemoto).actualizarCorreo(eq("uuid-1"), eq("nuevo@uyustus.bo"), any());
+
+        AtomicReference<Usuario> resultado = new AtomicReference<>();
+        repositorio.actualizarCorreo("  nuevo@uyustus.bo ", new Callback<Usuario>() {
+            @Override public void onExito(Usuario dato) { resultado.set(dato); }
+            @Override public void onError(String mensaje) { }
+        });
+        assertEquals("nuevo@uyustus.bo", resultado.get().getCorreo());
+        verify(sesion).guardar(any());
+    }
 }

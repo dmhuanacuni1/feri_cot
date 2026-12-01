@@ -171,4 +171,14 @@
     <string name="resenas_reporte_mensaje">El administrador revisará este reporte.</string>
     <string name="resenas_reporte_hint">Describe el problema (precio distinto, stock inexistente, etc.)</string>
     <string name="resenas_reporte_enviar">Enviar reporte</string>
+    <string name="perfil_activar_vendedor">Activar cuenta de Vendedor</string>
+    <string name="perfil_activar_vendedor_titulo">Convertir cuenta a Vendedor</string>
+    <string name="perfil_activar_vendedor_mensaje">Podrás registrar tu puesto en la Feria Uyustus y publicar productos. Esta acción no afecta tu lista de deseos.</string>
+    <string name="perfil_activar_confirmar">Activar ahora</string>
+    <string name="perfil_editar_correo">Editar correo de contacto</string>
+    <string name="perfil_editar_correo_titulo">Actualizar correo</string>
+    <string name="perfil_editar_correo_hint">correo@ejemplo.com</string>
+    <string name="perfil_explorar_catalogo">Explorar buscador de productos</string>
+    <string name="perfil_lista_deseos">Mi Lista de Deseos</string>
+    <string name="perfil_guardar">Guardar</string>
 </resources>

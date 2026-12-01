@@ -10,11 +10,12 @@ import com.umsa.cotizador.app.data.Callback;
 import com.umsa.cotizador.app.data.model.Usuario;
 import com.umsa.cotizador.app.data.repository.UsuarioRepository;
 
-/** Expone el estado de la sesión y del rol a la UI de autenticación (MVVM). */
+/** Expone el estado de la sesión, perfil y rol a la UI de autenticación (MVVM). */
 public final class UsuarioViewModel extends ViewModel {
     private final UsuarioRepository repositorio;
     private final MutableLiveData<Usuario> usuario = new MutableLiveData<>();
     private final MutableLiveData<String> error = new MutableLiveData<>();
+    private final MutableLiveData<String> aviso = new MutableLiveData<>();
     private final MutableLiveData<Boolean> cargando = new MutableLiveData<>(false);
 
     /** Inyecta el repositorio; la UI no conoce Auth0 ni Supabase. */
@@ -30,6 +31,11 @@ public final class UsuarioViewModel extends ViewModel {
     /** Mensaje de error listo para mostrar en pantalla. */
     public LiveData<String> getError() {
         return error;
+    }
+
+    /** Mensaje de confirmación tras actualizar perfil o activar rol de vendedor. */
+    public LiveData<String> getAviso() {
+        return aviso;
     }
 
     /** true mientras se espera a Auth0 o a Supabase. */
@@ -67,6 +73,46 @@ public final class UsuarioViewModel extends ViewModel {
             public void onExito(Usuario dato) {
                 cargando.setValue(false);
                 usuario.setValue(dato);
+            }
+
+            @Override
+            public void onError(String mensaje) {
+                cargando.setValue(false);
+                error.setValue(mensaje);
+            }
+        });
+    }
+
+    /** Habilita el rol Vendedor para el comprador actual y actualiza el perfil visible. */
+    public void activarVendedor() {
+        cargando.setValue(true);
+        error.setValue(null);
+        repositorio.activarVendedor(new Callback<Usuario>() {
+            @Override
+            public void onExito(Usuario dato) {
+                cargando.setValue(false);
+                usuario.setValue(dato);
+                aviso.setValue("Cuenta activada como Vendedor");
+            }
+
+            @Override
+            public void onError(String mensaje) {
+                cargando.setValue(false);
+                error.setValue(mensaje);
+            }
+        });
+    }
+
+    /** Actualiza el correo electrónico de contacto del usuario autenticado. */
+    public void actualizarCorreo(String nuevoCorreo) {
+        cargando.setValue(true);
+        error.setValue(null);
+        repositorio.actualizarCorreo(nuevoCorreo, new Callback<Usuario>() {
+            @Override
+            public void onExito(Usuario dato) {
+                cargando.setValue(false);
+                usuario.setValue(dato);
+                aviso.setValue("Correo de contacto actualizado");
             }
 
             @Override

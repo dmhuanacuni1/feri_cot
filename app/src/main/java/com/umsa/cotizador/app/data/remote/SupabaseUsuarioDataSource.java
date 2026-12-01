@@ -17,9 +17,10 @@ import org.json.JSONObject;
 import java.util.HashMap;
 import java.util.Map;
 
-/** Sincroniza public.usuarios mediante PostgREST con el ID token de Auth0. */
+/** Sincroniza y actualiza public.usuarios mediante PostgREST y RPC con el ID token de Auth0. */
 public final class SupabaseUsuarioDataSource implements UsuarioDataSource {
     private static final String PREFER = "resolution=merge-duplicates,return=representation";
+    private static final String SIN_BACKEND = "Supabase no está configurado en local.properties.";
 
     private final ClienteSupabase cliente;
 
@@ -36,7 +37,7 @@ public final class SupabaseUsuarioDataSource implements UsuarioDataSource {
     @Override
     public void sincronizar(CredencialesAuth0 credenciales, Callback<Usuario> callback) {
         if (!Configuracion.hayBackend()) {
-            callback.onError("Supabase no está configurado en local.properties.");
+            callback.onError(SIN_BACKEND);
             return;
         }
         if (!Validaciones.noVacio(credenciales.getSub())
@@ -73,6 +74,55 @@ public final class SupabaseUsuarioDataSource implements UsuarioDataSource {
         }
     }
 
+    @Override
+    public void activarVendedor(CredencialesAuth0 credenciales, Callback<Usuario> callback) {
+        if (!Configuracion.hayBackend()) {
+            callback.onError(SIN_BACKEND);
+            return;
+        }
+        cliente.rpc("activar_rol_vendedor", "{}", new Callback<String>() {
+            @Override
+            public void onExito(String dato) {
+                try {
+                    callback.onExito(parsearObjeto(dato, credenciales));
+                } catch (JSONException e) {
+                    callback.onError("No se pudo leer el rol actualizado: " + e.getMessage());
+                }
+            }
+
+            @Override
+            public void onError(String mensaje) {
+                callback.onError(mensaje);
+            }
+        });
+    }
+
+    @Override
+    public void actualizarCorreo(String idUsuario, String correo, Callback<Void> callback) {
+        if (!Configuracion.hayBackend()) {
+            callback.onError(SIN_BACKEND);
+            return;
+        }
+        try {
+            JSONObject cuerpo = new JSONObject();
+            cuerpo.put("correo", correo);
+            cliente.patch("usuarios", "id_usuario", idUsuario, cuerpo.toString(),
+                    new Callback<String>() {
+                        @Override
+                        public void onExito(String dato) {
+                            callback.onExito(null);
+                        }
+
+                        @Override
+                        public void onError(String mensaje) {
+                            callback.onError(mensaje);
+                        }
+                    });
+        } catch (JSONException e) {
+            callback.onError("No se pudo preparar el correo: " + e.getMessage());
+        }
+    }
+
     /** Convierte la primera fila devuelta por PostgREST; el rol puede venir en los claims. */
     private Usuario parsear(String dato, CredencialesAuth0 credenciales) throws JSONException {
         JSONArray filas = new JSONArray(dato == null ? "[]" : dato);
@@ -80,14 +130,29 @@ public final class SupabaseUsuarioDataSource implements UsuarioDataSource {
         if (fila == null) {
             throw new JSONException("Supabase no devolvió la fila del usuario");
         }
+        return construirUsuario(fila, credenciales);
+    }
+
+    private Usuario parsearObjeto(String dato, CredencialesAuth0 credenciales)
+            throws JSONException {
+        String limpio = dato == null ? "" : dato.trim();
+        if (limpio.startsWith("[")) {
+            return parsear(limpio, credenciales);
+        }
+        return construirUsuario(new JSONObject(limpio.isEmpty() ? "{}" : limpio), credenciales);
+    }
+
+    private Usuario construirUsuario(JSONObject fila, CredencialesAuth0 credenciales) {
         String rol = fila.optString("id_rol", "");
         if (!Rol.esValido(rol)) {
             rol = credenciales.getRolClaim();
         }
+        String correo = fila.isNull("correo")
+                ? credenciales.getCorreo() : fila.optString("correo", credenciales.getCorreo());
         return new Usuario(
                 fila.optString("id_usuario", ""),
                 fila.optString("auth0_sub", credenciales.getSub()),
-                fila.optString("correo", credenciales.getCorreo()),
+                correo,
                 rol,
                 fila.optString("estado", "Activo"));
     }
