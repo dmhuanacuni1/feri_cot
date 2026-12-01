@@ -19,6 +19,8 @@ import java.util.Map;
 
 /** Implementación PostgREST de NegocioDataSource. Todas las llamadas usan HTTPS. */
 public final class SupabaseNegocioDataSource implements NegocioDataSource {
+    private static final String SIN_JWT =
+            "Tu sesión expiró o no tiene JWT válido. Vuelve a iniciar sesión.";
     private static final String SELECT = "id_negocio,id_usuario,nombre,descripcion,"
             + "latitud,longitud,direccion,referencia,estado,creado_en";
     private static final String PREFER = "return=representation";
@@ -68,6 +70,10 @@ public final class SupabaseNegocioDataSource implements NegocioDataSource {
             callback.onError("Supabase no está configurado en local.properties.");
             return;
         }
+        if (!cliente.haySesion()) {
+            callback.onError(SIN_JWT);
+            return;
+        }
         try {
             JSONObject cuerpo = cuerpo(negocio);
             cuerpo.put("id_usuario", idUsuario);
@@ -95,6 +101,10 @@ public final class SupabaseNegocioDataSource implements NegocioDataSource {
     public void actualizar(Negocio negocio, Callback<Void> callback) {
         if (!Configuracion.hayBackend()) {
             callback.onError("Supabase no está configurado en local.properties.");
+            return;
+        }
+        if (!cliente.haySesion()) {
+            callback.onError(SIN_JWT);
             return;
         }
         try {

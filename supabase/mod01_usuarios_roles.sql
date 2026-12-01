@@ -56,13 +56,24 @@ returns boolean language sql stable security definer set search_path = public as
       );
 $$;
 
--- Devuelve el rol guardado en la base; los claims de Auth0 solo son el punto de partida.
+-- Devuelve el rol guardado en la base; si la fila sigue como Comprador pero Auth0
+-- trae el claim Vendedor (app_metadata.role), respeta el rol Vendedor del JWT.
 create or replace function public.rol_actual()
 returns text language sql stable security definer set search_path = public as $$
-  select coalesce(
-    (select u.id_rol from public.usuarios u where u.auth0_sub = auth.jwt() ->> 'sub'),
-    coalesce(auth.jwt() ->> 'app_role', 'Comprador')
-  );
+  select case
+    when (select u.id_rol from public.usuarios u where u.auth0_sub = auth.jwt() ->> 'sub' limit 1) = 'Administrador'
+      or coalesce(auth.jwt() ->> 'app_role', '') = 'Administrador'
+      or coalesce(auth.jwt() -> 'app_metadata' ->> 'role', '') = 'Administrador'
+      then 'Administrador'
+    when (select u.id_rol from public.usuarios u where u.auth0_sub = auth.jwt() ->> 'sub' limit 1) = 'Vendedor'
+      or coalesce(auth.jwt() ->> 'app_role', '') = 'Vendedor'
+      or coalesce(auth.jwt() -> 'app_metadata' ->> 'role', '') = 'Vendedor'
+      then 'Vendedor'
+    else coalesce(
+      (select u.id_rol from public.usuarios u where u.auth0_sub = auth.jwt() ->> 'sub' limit 1),
+      'Comprador'
+    )
+  end;
 $$;
 
 create or replace function public.id_usuario_actual()

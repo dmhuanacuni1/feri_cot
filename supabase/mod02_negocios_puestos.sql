@@ -66,6 +66,9 @@ begin
   end if;
 
   if tg_op = 'INSERT' then
+    if new.id_usuario is null then
+      new.id_usuario := public.id_usuario_actual();
+    end if;
     if not public.es_admin() then
       new.estado := 'En revisión';
     end if;
@@ -113,7 +116,12 @@ drop policy if exists negocios_insert_mod02 on public.negocios;
 create policy negocios_insert_mod02 on public.negocios
   for insert to authenticated
   with check (
-    public.rol_actual() = 'Vendedor'
+    (
+      public.rol_actual() in ('Vendedor', 'Administrador')
+      or coalesce(auth.jwt() ->> 'app_role', '') in ('Vendedor', 'Administrador')
+      or coalesce(auth.jwt() -> 'app_metadata' ->> 'role', '') in ('Vendedor', 'Administrador')
+      or public.es_admin()
+    )
     and exists (
       select 1 from public.usuarios u
        where u.id_usuario = negocios.id_usuario
