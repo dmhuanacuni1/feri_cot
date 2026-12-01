@@ -13,6 +13,7 @@ import android.os.Looper;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.LinearLayout;
 import android.widget.ProgressBar;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -43,8 +44,8 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
 /**
- * Pantalla de Lista de Deseos: ajusta cantidades, calcula subtotales y total,
- * controla el límite de 3 cotizaciones anónimas y exporta a PDF (R26–R29).
+ * Pantalla de Lista de Deseos basada en el mockup: ítems con selector de cantidad,
+ * subtotales y total estimado, banner de registro Auth0 y exportación a PDF (R26–R29).
  */
 public final class ListaDeseosFragment extends Fragment
         implements ItemDeseoAdapter.OnItemDeseoListener {
@@ -61,6 +62,8 @@ public final class ListaDeseosFragment extends Fragment
     private TextView estadoLista;
     private TextView totalTexto;
     private TextView vacioTexto;
+    private LinearLayout contenedorSubtotales;
+    private View bannerHistorial;
 
     @Nullable
     @Override
@@ -78,6 +81,8 @@ public final class ListaDeseosFragment extends Fragment
         estadoLista = vista.findViewById(R.id.tvEstadoListaDeseos);
         totalTexto = vista.findViewById(R.id.tvTotalListaDeseos);
         vacioTexto = vista.findViewById(R.id.tvVacioListaDeseos);
+        contenedorSubtotales = vista.findViewById(R.id.contenedorSubtotalesDeseos);
+        bannerHistorial = vista.findViewById(R.id.bannerGuardarHistorial);
         ProgressBar progreso = vista.findViewById(R.id.pbListaDeseos);
 
         RecyclerView lista = vista.findViewById(R.id.rvListaDeseos);
@@ -90,6 +95,7 @@ public final class ListaDeseosFragment extends Fragment
             viewModel.generarCotizacion();
         });
         vista.findViewById(R.id.btnVaciarListaDeseos).setOnClickListener(v -> confirmarVaciar());
+        vista.findViewById(R.id.btnBannerLoginDeseos).setOnClickListener(v -> abrirLogin());
 
         viewModel.getCargando().observe(getViewLifecycleOwner(),
                 activo -> progreso.setVisibility(Boolean.TRUE.equals(activo)
@@ -112,6 +118,15 @@ public final class ListaDeseosFragment extends Fragment
     }
 
     @Override
+    public void onResume() {
+        super.onResume();
+        if (viewModel != null) {
+            viewModel.cargar();
+            actualizarEstadoSesion();
+        }
+    }
+
+    @Override
     public void onDestroyView() {
         super.onDestroyView();
         if (exportadorExecutor != null) {
@@ -126,18 +141,53 @@ public final class ListaDeseosFragment extends Fragment
         }
         adapter.submit(datos.getItems());
         vacioTexto.setVisibility(datos.getItems().isEmpty() ? View.VISIBLE : View.GONE);
-        totalTexto.setText(getString(R.string.deseos_total_formato,
-                Formato.dinero(datos.getTotalEstimado().doubleValue())));
+        poblarSubtotales(datos);
+        totalTexto.setText(Formato.dinero(datos.getTotalEstimado().doubleValue()));
         actualizarEstadoSesion();
     }
 
+    private void poblarSubtotales(ListaDeseos datos) {
+        contenedorSubtotales.removeAllViews();
+        int colorSecundario = ContextCompat.getColor(requireContext(), R.color.uyustus_secundario);
+        int colorTexto = ContextCompat.getColor(requireContext(), R.color.uyustus_texto);
+        for (ItemListaDeseos item : datos.getItems()) {
+            LinearLayout fila = new LinearLayout(requireContext());
+            fila.setOrientation(LinearLayout.HORIZONTAL);
+            fila.setPadding(0, 4, 0, 4);
+
+            TextView tvNombre = new TextView(requireContext());
+            tvNombre.setLayoutParams(new LinearLayout.LayoutParams(
+                    0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+            tvNombre.setText("Subtotal " + item.getNombreProducto());
+            tvNombre.setTextColor(colorSecundario);
+            tvNombre.setTextSize(13f);
+
+            TextView tvSub = new TextView(requireContext());
+            tvSub.setText(Formato.dinero(item.getSubtotal().doubleValue()));
+            tvSub.setTextColor(colorTexto);
+            tvSub.setTextSize(13f);
+
+            fila.addView(tvNombre);
+            fila.addView(tvSub);
+            contenedorSubtotales.addView(fila);
+        }
+    }
+
     private void actualizarEstadoSesion() {
-        if (viewModel.esUsuarioAutenticado()) {
-            estadoLista.setText(R.string.deseos_sesion_activa);
+        boolean autenticado = viewModel.esUsuarioAutenticado();
+        bannerHistorial.setVisibility(autenticado ? View.GONE : View.VISIBLE);
+        if (autenticado) {
+            estadoLista.setText(R.string.deseos_subtitulo_activa);
         } else {
-            estadoLista.setText(getString(R.string.deseos_contador_anonimo,
+            estadoLista.setText(getString(R.string.deseos_subtitulo_uso,
                     viewModel.getCotizacionesAnonimas()));
         }
+    }
+
+    private void abrirLogin() {
+        Intent intent = new Intent(requireContext(), AuthActivity.class);
+        intent.putExtra(AuthActivity.EXTRA_RETORNO, true);
+        startActivity(intent);
     }
 
     private void confirmarVaciar() {
@@ -154,11 +204,7 @@ public final class ListaDeseosFragment extends Fragment
                 .setTitle(R.string.deseos_limite_titulo)
                 .setMessage(R.string.deseos_limite_mensaje)
                 .setNegativeButton(R.string.catalogo_cancelar, null)
-                .setPositiveButton(R.string.deseos_ir_login, (d, w) -> {
-                    Intent intent = new Intent(requireContext(), AuthActivity.class);
-                    intent.putExtra(AuthActivity.EXTRA_DESTINO, AuthActivity.DESTINO_BUSCAR);
-                    startActivity(intent);
-                })
+                .setPositiveButton(R.string.deseos_ir_login, (d, w) -> abrirLogin())
                 .show();
     }
 

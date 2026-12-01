@@ -22,12 +22,7 @@
                 android:resource="@xml/file_paths" />
         </provider>
 
-        <activity android:name=".ui.auth.AuthActivity" android:exported="true">
-            <intent-filter>
-                <action android:name="android.intent.action.MAIN" />
-                <category android:name="android.intent.category.LAUNCHER" />
-            </intent-filter>
-        </activity>
+        <activity android:name=".ui.auth.AuthActivity" android:exported="false" />
         <activity android:name=".MainActivity" android:exported="false" />
         <activity android:name=".ui.SearchActivity" android:exported="false" />
         <activity android:name=".ui.CompareActivity" android:exported="false" />
@@ -42,8 +37,15 @@
         <activity android:name=".ui.LocationPickerActivity" android:exported="false" />
         <activity android:name=".ui.catalogo.NegociosActivity" android:exported="false"
             android:windowSoftInputMode="adjustResize" />
-        <activity android:name=".ui.catalogo.BusquedaActivity" android:exported="false"
-            android:windowSoftInputMode="adjustResize" />
+        <activity android:name=".ui.catalogo.BusquedaActivity"
+            android:exported="true"
+            android:launchMode="singleTop"
+            android:windowSoftInputMode="adjustResize">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
         <activity android:name=".ui.lista_deseos.ListaDeseosActivity" android:exported="false" />
         <activity android:name=".ui.mapa.MapaActivity" android:exported="false" />
         <activity android:name=".ui.admin.AdministracionActivity" android:exported="false" />

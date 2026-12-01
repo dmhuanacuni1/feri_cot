@@ -2,12 +2,22 @@
 <navigation xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:id="@+id/nav_busqueda"
-    app:startDestination="@id/busquedaFragment">
+    app:startDestination="@id/inicioFragment">
+
+    <fragment
+        android:id="@+id/inicioFragment"
+        android:name="com.umsa.cotizador.app.ui.catalogo.InicioFragment"
+        android:label="@string/nav_inicio"
+        android:layout="@layout/fragment_inicio">
+        <action
+            android:id="@+id/action_inicio_to_busqueda"
+            app:destination="@id/busquedaFragment" />
+    </fragment>
 
     <fragment
         android:id="@+id/busquedaFragment"
         android:name="com.umsa.cotizador.app.ui.catalogo.BusquedaFragment"
-        android:label="@string/busqueda_titulo"
+        android:label="@string/busqueda_titulo_mockup"
         android:layout="@layout/fragment_busqueda">
         <action
             android:id="@+id/action_busqueda_to_detalle"

@@ -1,6 +1,5 @@
 package com.umsa.cotizador.app.ui.admin;
 
-import android.content.Intent;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -23,10 +22,10 @@ import com.umsa.cotizador.app.data.model.Negocio;
 import com.umsa.cotizador.app.data.model.Publicacion;
 import com.umsa.cotizador.app.data.model.Reporte;
 import com.umsa.cotizador.app.data.model.ResultadoBusqueda;
+import com.umsa.cotizador.app.data.model.ResumenAdmin;
 import com.umsa.cotizador.app.data.model.Rol;
 import com.umsa.cotizador.app.data.model.Usuario;
 import com.umsa.cotizador.app.ui.admin.AdminItemAdapter.FilaAdmin;
-import com.umsa.cotizador.app.ui.auth.AuthActivity;
 import com.umsa.cotizador.app.util.Formato;
 import com.umsa.cotizador.app.viewmodel.AdminViewModel;
 
@@ -46,6 +45,9 @@ public final class AdminPanelFragment extends Fragment {
     private AdminItemAdapter adapter;
     private ProgressBar progreso;
     private TextView textoVacio;
+    private TextView tvMetricTiendas;
+    private TextView tvMetricPorValidar;
+    private TabLayout tabLayout;
     private int tabActual = TAB_NEGOCIOS;
 
     @Nullable
@@ -58,7 +60,8 @@ public final class AdminPanelFragment extends Fragment {
     @Override
     public void onViewCreated(@NonNull View vista, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(vista, savedInstanceState);
-        viewModel = ((AdministracionActivity) requireActivity()).getViewModel();
+        AdministracionActivity actividad = (AdministracionActivity) requireActivity();
+        viewModel = actividad.getViewModel();
         if (!viewModel.esAdministrador()) {
             Toast.makeText(requireContext(), R.string.admin_acceso_restringido,
                     Toast.LENGTH_LONG).show();
@@ -68,24 +71,36 @@ public final class AdminPanelFragment extends Fragment {
 
         progreso = vista.findViewById(R.id.pbAdmin);
         textoVacio = vista.findViewById(R.id.tvVacioAdmin);
+        tvMetricTiendas = vista.findViewById(R.id.tvMetricTiendas);
+        tvMetricPorValidar = vista.findViewById(R.id.tvMetricPorValidar);
+        tabLayout = vista.findViewById(R.id.tabAdminSecciones);
+
         RecyclerView lista = vista.findViewById(R.id.rvAdminItems);
         lista.setLayoutManager(new LinearLayoutManager(requireContext()));
         adapter = new AdminItemAdapter();
         lista.setAdapter(adapter);
 
-        vista.findViewById(R.id.btnResumenPdfAdmin).setOnClickListener(v ->
+        vista.findViewById(R.id.cardAdminUsuariosAcceso).setOnClickListener(v ->
+                seleccionarTab(TAB_USUARIOS));
+        vista.findViewById(R.id.cardAdminPoliticasPdf).setOnClickListener(v ->
                 Navigation.findNavController(vista)
                         .navigate(R.id.action_adminPanel_to_adminResumen));
-        vista.findViewById(R.id.btnCuentaAdmin).setOnClickListener(v ->
-                startActivity(new Intent(requireContext(), AuthActivity.class)));
 
-        configurarTabs(vista.findViewById(R.id.tabAdminSecciones));
-        observarDatos();
+        configurarTabs();
+        observarDatos(actividad);
+        viewModel.cargarResumen();
         viewModel.cargarNegocios();
     }
 
-    private void configurarTabs(TabLayout tabs) {
-        tabs.addOnTabSelectedListener(new TabLayout.OnTabSelectedListener() {
+    private void seleccionarTab(int indice) {
+        TabLayout.Tab tab = tabLayout.getTabAt(indice);
+        if (tab != null && tabLayout.getSelectedTabPosition() != indice) {
+            tab.select();
+        }
+    }
+
+    private void configurarTabs() {
+        tabLayout.addOnTabSelectedListener(new TabLayout.OnTabSelectedListener() {
             @Override
             public void onTabSelected(TabLayout.Tab tab) {
                 tabActual = tab.getPosition();
@@ -104,7 +119,17 @@ public final class AdminPanelFragment extends Fragment {
         });
     }
 
-    private void observarDatos() {
+    private void observarDatos(AdministracionActivity actividad) {
+        actividad.getSeccionSolicitada().observe(getViewLifecycleOwner(), indice -> {
+            if (indice != null) {
+                seleccionarTab(indice);
+            }
+        });
+        viewModel.getResumen().observe(getViewLifecycleOwner(), resumen -> {
+            if (resumen != null) {
+                actualizarMetricas(resumen);
+            }
+        });
         viewModel.getCargando().observe(getViewLifecycleOwner(), activo -> {
             boolean cargando = Boolean.TRUE.equals(activo);
             progreso.setVisibility(cargando ? View.VISIBLE : View.GONE);
@@ -130,6 +155,12 @@ public final class AdminPanelFragment extends Fragment {
                 mostrarFilas(mapearReportes(datos));
             }
         });
+    }
+
+    private void actualizarMetricas(ResumenAdmin resumen) {
+        tvMetricTiendas.setText(String.valueOf(resumen.getTotalNegocios()));
+        int porValidar = resumen.getNegociosEnRevision() + resumen.getReportesPendientes();
+        tvMetricPorValidar.setText(String.valueOf(porValidar));
     }
 
     private void recargarSeccionActual() {

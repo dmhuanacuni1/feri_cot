@@ -21,7 +21,7 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.google.android.material.button.MaterialButton;
-import com.google.android.material.textfield.TextInputEditText;
+import com.google.android.material.chip.Chip;
 import com.umsa.cotizador.app.BuildConfig;
 import com.umsa.cotizador.app.R;
 import com.umsa.cotizador.app.data.model.Categoria;
@@ -31,8 +31,6 @@ import com.umsa.cotizador.app.data.model.Negocio;
 import com.umsa.cotizador.app.data.model.Producto;
 import com.umsa.cotizador.app.data.model.Publicacion;
 import com.umsa.cotizador.app.data.model.ResultadoBusqueda;
-import com.umsa.cotizador.app.ui.auth.AuthActivity;
-import com.umsa.cotizador.app.ui.lista_deseos.ListaDeseosActivity;
 import com.umsa.cotizador.app.ui.mapa.MapaActivity;
 import com.umsa.cotizador.app.viewmodel.BusquedaViewModel;
 import com.umsa.cotizador.app.viewmodel.ListaDeseosViewModel;
@@ -41,20 +39,29 @@ import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Pantalla principal de búsqueda por producto, filtros opcionales y ordenamiento (R18–R21). */
+/** Pantalla de búsqueda por producto, filtros opcionales y chips de ordenamiento (R18–R21). */
 public final class BusquedaFragment extends Fragment
         implements ResultadoBusquedaAdapter.OnResultadoClickListener {
+    /** Argumento opcional con texto de búsqueda inicial desde Inicio. */
+    public static final String ARG_CONSULTA = "consulta_inicial";
+    /** Argumento opcional con UUID de categoría seleccionada desde Inicio. */
+    public static final String ARG_CATEGORIA_ID = "categoria_inicial";
+
     private final List<Categoria> opcionesCategorias = new ArrayList<>();
     private BusquedaViewModel viewModel;
     private ListaDeseosViewModel listaDeseosViewModel;
     private ResultadoBusquedaAdapter adapter;
-    private TextInputEditText campoBuscar;
+    private EditText campoBuscar;
     private AutoCompleteTextView selectorCategoria;
-    private AutoCompleteTextView selectorOrden;
-    private TextInputEditText campoMinimo;
-    private TextInputEditText campoMaximo;
+    private EditText campoMinimo;
+    private EditText campoMaximo;
+    private Chip chipMenor;
+    private Chip chipMayor;
+    private Chip chipStock;
+    private TextView textoVacio;
     private String idCategoriaSeleccionada;
     private String ordenSeleccionado = FiltroBusqueda.ORDEN_PRECIO_ASC;
+    private boolean soloConStock;
 
     @Nullable
     @Override
@@ -72,11 +79,13 @@ public final class BusquedaFragment extends Fragment
 
         campoBuscar = vista.findViewById(R.id.etBuscarProducto);
         selectorCategoria = vista.findViewById(R.id.actvFiltroCategoria);
-        selectorOrden = vista.findViewById(R.id.actvOrdenPrecio);
         campoMinimo = vista.findViewById(R.id.etPrecioMinimo);
         campoMaximo = vista.findViewById(R.id.etPrecioMaximo);
+        chipMenor = vista.findViewById(R.id.chipOrdenMenor);
+        chipMayor = vista.findViewById(R.id.chipOrdenMayor);
+        chipStock = vista.findViewById(R.id.chipSoloStock);
+        textoVacio = vista.findViewById(R.id.tvVacioBusqueda);
         ProgressBar progreso = vista.findViewById(R.id.pbBusqueda);
-        TextView vacio = vista.findViewById(R.id.tvVacioBusqueda);
         MaterialButton cargarMas = vista.findViewById(R.id.btnCargarMasBusqueda);
 
         RecyclerView lista = vista.findViewById(R.id.rvResultadosBusqueda);
@@ -84,7 +93,8 @@ public final class BusquedaFragment extends Fragment
         adapter = new ResultadoBusquedaAdapter(new ArrayList<>(), this);
         lista.setAdapter(adapter);
 
-        configurarOrden();
+        leerArgumentosIniciales();
+        configurarChips();
         configurarAcciones(vista, cargarMas);
 
         viewModel.getCategorias().observe(getViewLifecycleOwner(),
@@ -92,14 +102,10 @@ public final class BusquedaFragment extends Fragment
         viewModel.getCargando().observe(getViewLifecycleOwner(), activo -> {
             boolean cargando = Boolean.TRUE.equals(activo);
             progreso.setVisibility(cargando ? View.VISIBLE : View.GONE);
-            actualizarVacio(vacio, adapter.getItemCount() == 0 && !cargando);
+            actualizarVacio(adapter.getItemCount() == 0 && !cargando);
         });
-        viewModel.getResultados().observe(getViewLifecycleOwner(), datos -> {
-            adapter.submit(datos);
-            boolean sinDatos = datos == null || datos.isEmpty();
-            boolean cargando = Boolean.TRUE.equals(viewModel.getCargando().getValue());
-            actualizarVacio(vacio, sinDatos && !cargando);
-        });
+        viewModel.getResultados().observe(getViewLifecycleOwner(),
+                datos -> mostrarResultados(datos));
         viewModel.getHayMas().observe(getViewLifecycleOwner(),
                 hay -> cargarMas.setVisibility(Boolean.TRUE.equals(hay) ? View.VISIBLE : View.GONE));
         viewModel.getCargandoMas().observe(getViewLifecycleOwner(), cargando -> {
@@ -109,16 +115,45 @@ public final class BusquedaFragment extends Fragment
         });
 
         viewModel.cargarCategorias();
-        viewModel.buscar("", null, null, null, ordenSeleccionado);
+        ejecutarBusqueda();
     }
 
-    /** Configura botones de búsqueda, cuenta, lista de deseos y paginación. */
+    private void leerArgumentosIniciales() {
+        Bundle args = getArguments();
+        if (args == null) {
+            return;
+        }
+        String consulta = args.getString(ARG_CONSULTA, "");
+        if (!consulta.isEmpty()) {
+            campoBuscar.setText(consulta);
+        }
+        String cat = args.getString(ARG_CATEGORIA_ID, "");
+        if (!cat.isEmpty()) {
+            idCategoriaSeleccionada = cat;
+        }
+    }
+
+    private void configurarChips() {
+        chipMenor.setOnClickListener(v -> {
+            chipMenor.setChecked(true);
+            chipMayor.setChecked(false);
+            ordenSeleccionado = FiltroBusqueda.ORDEN_PRECIO_ASC;
+            viewModel.cambiarOrden(ordenSeleccionado);
+        });
+        chipMayor.setOnClickListener(v -> {
+            chipMayor.setChecked(true);
+            chipMenor.setChecked(false);
+            ordenSeleccionado = FiltroBusqueda.ORDEN_PRECIO_DESC;
+            viewModel.cambiarOrden(ordenSeleccionado);
+        });
+        chipStock.setOnCheckedChangeListener((btn, checked) -> {
+            soloConStock = checked;
+            mostrarResultados(viewModel.getResultados().getValue());
+        });
+    }
+
     private void configurarAcciones(View vista, MaterialButton cargarMas) {
         vista.findViewById(R.id.btnEjecutarBusqueda).setOnClickListener(v -> ejecutarBusqueda());
-        vista.findViewById(R.id.btnIrListaDeseos).setOnClickListener(v ->
-                startActivity(new Intent(requireContext(), ListaDeseosActivity.class)));
-        vista.findViewById(R.id.btnCuentaBusqueda).setOnClickListener(v ->
-                startActivity(new Intent(requireContext(), AuthActivity.class)));
         cargarMas.setOnClickListener(v -> viewModel.cargarMas());
 
         campoBuscar.setOnEditorActionListener((v, actionId, event) -> {
@@ -130,23 +165,6 @@ public final class BusquedaFragment extends Fragment
         });
     }
 
-    /** Configura el selector de ordenamiento por precio ascendente o descendente. */
-    private void configurarOrden() {
-        ArrayAdapter<CharSequence> adapterOrden = ArrayAdapter.createFromResource(
-                requireContext(),
-                R.array.ordenes_precio,
-                android.R.layout.simple_dropdown_item_1line);
-        selectorOrden.setAdapter(adapterOrden);
-        selectorOrden.setText(adapterOrden.getItem(0), false);
-        selectorOrden.setOnItemClickListener((parent, view, position, id) -> {
-            ordenSeleccionado = position == 1
-                    ? FiltroBusqueda.ORDEN_PRECIO_DESC
-                    : FiltroBusqueda.ORDEN_PRECIO_ASC;
-            viewModel.cambiarOrden(ordenSeleccionado);
-        });
-    }
-
-    /** Pobla el selector de categorías manteniendo la opción de ver todas. */
     private void actualizarCategorias(List<Categoria> datos) {
         opcionesCategorias.clear();
         opcionesCategorias.add(new Categoria("", getString(R.string.busqueda_todas_categorias), ""));
@@ -158,9 +176,8 @@ public final class BusquedaFragment extends Fragment
                 android.R.layout.simple_dropdown_item_1line,
                 opcionesCategorias);
         selectorCategoria.setAdapter(adapterCat);
-        if (idCategoriaSeleccionada == null) {
-            selectorCategoria.setText(opcionesCategorias.get(0).getNombre(), false);
-        }
+        Categoria seleccionada = buscarCategoria(idCategoriaSeleccionada);
+        selectorCategoria.setText(seleccionada.getNombre(), false);
         selectorCategoria.setOnItemClickListener((parent, view, position, id) -> {
             Categoria elegida = opcionesCategorias.get(position);
             idCategoriaSeleccionada = elegida.getId().isEmpty() ? null : elegida.getId();
@@ -168,7 +185,31 @@ public final class BusquedaFragment extends Fragment
         });
     }
 
-    /** Lee el formulario de búsqueda y solicita resultados al ViewModel. */
+    private Categoria buscarCategoria(@Nullable String id) {
+        if (id != null && !id.isEmpty()) {
+            for (Categoria c : opcionesCategorias) {
+                if (id.equals(c.getId())) {
+                    return c;
+                }
+            }
+        }
+        return opcionesCategorias.get(0);
+    }
+
+    private void mostrarResultados(@Nullable List<ResultadoBusqueda> datos) {
+        List<ResultadoBusqueda> filtrados = new ArrayList<>();
+        if (datos != null) {
+            for (ResultadoBusqueda r : datos) {
+                if (!soloConStock || r.getPublicacion().getStock() > 0) {
+                    filtrados.add(r);
+                }
+            }
+        }
+        adapter.submit(filtrados);
+        boolean cargando = Boolean.TRUE.equals(viewModel.getCargando().getValue());
+        actualizarVacio(filtrados.isEmpty() && !cargando);
+    }
+
     private void ejecutarBusqueda() {
         BigDecimal minimo;
         BigDecimal maximo;
@@ -184,12 +225,10 @@ public final class BusquedaFragment extends Fragment
         viewModel.buscar(texto, idCategoriaSeleccionada, minimo, maximo, ordenSeleccionado);
     }
 
-    /** Muestra u oculta el mensaje de sin resultados. */
-    private void actualizarVacio(TextView vacio, boolean mostrar) {
-        vacio.setVisibility(mostrar ? View.VISIBLE : View.GONE);
+    private void actualizarVacio(boolean mostrar) {
+        textoVacio.setVisibility(mostrar ? View.VISIBLE : View.GONE);
     }
 
-    /** Convierte un campo numérico opcional a BigDecimal o null si está vacío. */
     @Nullable
     private BigDecimal leerDecimalOpcional(EditText campo) {
         String valor = campo.getText() == null ? "" : campo.getText().toString().trim();

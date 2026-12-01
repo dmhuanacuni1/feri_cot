@@ -1,32 +1,46 @@
 package com.umsa.cotizador.app.ui.catalogo;
 
+import android.content.ActivityNotFoundException;
+import android.content.Context;
+import android.content.Intent;
+import android.net.Uri;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.ProgressBar;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AlertDialog;
+import androidx.core.content.FileProvider;
 import androidx.fragment.app.Fragment;
 import androidx.navigation.Navigation;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
-import com.google.android.material.floatingactionbutton.FloatingActionButton;
+import com.google.android.material.button.MaterialButton;
 import com.umsa.cotizador.app.BuildConfig;
 import com.umsa.cotizador.app.R;
 import com.umsa.cotizador.app.data.model.ImagenProducto;
 import com.umsa.cotizador.app.data.model.Producto;
 import com.umsa.cotizador.app.data.model.Publicacion;
+import com.umsa.cotizador.app.utils.CatalogoVendedorPdfGenerator;
 import com.umsa.cotizador.app.viewmodel.ProductoViewModel;
 
+import java.io.File;
+import java.io.IOException;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 
-/** Lista las publicaciones del negocio seleccionado y navega al formulario (R12–R17). */
+/** Lista las publicaciones del negocio seleccionado con estética del mockup Vendedor (R12–R17). */
 public final class MisProductosFragment extends Fragment
         implements ProductoAdapter.OnProductoClickListener {
     /** Argumento obligatorio con el UUID del negocio propietario. */
@@ -34,8 +48,11 @@ public final class MisProductosFragment extends Fragment
     /** Argumento opcional con el nombre del negocio para el encabezado. */
     public static final String ARG_NOMBRE_NEGOCIO = "nombre_negocio";
 
+    private final Handler principal = new Handler(Looper.getMainLooper());
+    private ExecutorService pdfExecutor;
     private ProductoViewModel viewModel;
     private ProductoAdapter adapter;
+    private TextView subtitulo;
     private String idNegocio = "";
     private String nombreNegocio = "";
 
@@ -49,13 +66,15 @@ public final class MisProductosFragment extends Fragment
     @Override
     public void onViewCreated(@NonNull View vista, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(vista, savedInstanceState);
+        pdfExecutor = Executors.newSingleThreadExecutor();
         viewModel = ((NegociosActivity) requireActivity()).getProductoViewModel();
         leerArgumentos();
 
-        TextView subtitulo = vista.findViewById(R.id.tvSubtituloNegocioCatalogo);
-        subtitulo.setText(nombreNegocio.isEmpty()
-                ? getString(R.string.catalogo_titulo)
-                : getString(R.string.catalogo_subtitulo_negocio, nombreNegocio));
+        TextView titulo = vista.findViewById(R.id.tvTituloNegocioCatalogo);
+        titulo.setText(nombreNegocio.isEmpty()
+                ? getString(R.string.catalogo_titulo) : nombreNegocio);
+        subtitulo = vista.findViewById(R.id.tvSubtituloNegocioCatalogo);
+        subtitulo.setText(getString(R.string.vendedor_resumen_count, 0));
 
         ProgressBar progreso = vista.findViewById(R.id.pbProductos);
         TextView vacio = vista.findViewById(R.id.tvSinProductos);
@@ -64,7 +83,7 @@ public final class MisProductosFragment extends Fragment
         adapter = new ProductoAdapter(new ArrayList<>(), this);
         lista.setAdapter(adapter);
 
-        configurarBotonNuevo(vista);
+        configurarBotones(vista);
 
         viewModel.getCargando().observe(getViewLifecycleOwner(), cargando -> {
             boolean activo = Boolean.TRUE.equals(cargando);
@@ -73,14 +92,23 @@ public final class MisProductosFragment extends Fragment
         });
         viewModel.getPublicaciones().observe(getViewLifecycleOwner(), datos -> {
             adapter.submit(datos);
-            boolean sinDatos = datos == null || datos.isEmpty();
+            int total = datos == null ? 0 : datos.size();
+            subtitulo.setText(getString(R.string.vendedor_resumen_count, total));
             boolean cargando = Boolean.TRUE.equals(viewModel.getCargando().getValue());
-            actualizarEstadoVacio(vacio, sinDatos && !cargando);
+            actualizarEstadoVacio(vacio, total == 0 && !cargando);
         });
         viewModel.cargarPorNegocio(idNegocio);
     }
 
-    /** Lee el negocio seleccionado desde los argumentos de navegación. */
+    @Override
+    public void onDestroyView() {
+        super.onDestroyView();
+        if (pdfExecutor != null) {
+            pdfExecutor.shutdownNow();
+            pdfExecutor = null;
+        }
+    }
+
     private void leerArgumentos() {
         Bundle argumentos = getArguments();
         if (argumentos == null) {
@@ -90,16 +118,14 @@ public final class MisProductosFragment extends Fragment
         nombreNegocio = argumentos.getString(ARG_NOMBRE_NEGOCIO, "");
     }
 
-    /** Muestra u oculta el mensaje de catálogo vacío. */
     private void actualizarEstadoVacio(TextView vacio, boolean mostrar) {
         vacio.setVisibility(mostrar ? View.VISIBLE : View.GONE);
     }
 
-    /** Habilita el botón flotante de creación solo para roles autorizados. */
-    private void configurarBotonNuevo(View vista) {
-        FloatingActionButton boton = vista.findViewById(R.id.fabNuevoProducto);
-        boton.setVisibility(viewModel.puedeGestionar() ? View.VISIBLE : View.GONE);
-        boton.setOnClickListener(v -> {
+    private void configurarBotones(View vista) {
+        MaterialButton botonNuevo = vista.findViewById(R.id.btnNuevoProductoVendedor);
+        botonNuevo.setVisibility(viewModel.puedeGestionar() ? View.VISIBLE : View.GONE);
+        botonNuevo.setOnClickListener(v -> {
             viewModel.limpiarGuardado();
             Bundle argumentos = new Bundle();
             argumentos.putString(ProductoFormFragment.ARG_ID_NEGOCIO, idNegocio);
@@ -107,6 +133,49 @@ public final class MisProductosFragment extends Fragment
             Navigation.findNavController(vista)
                     .navigate(R.id.action_mis_productos_to_form, argumentos);
         });
+        vista.findViewById(R.id.btnReportePdfVendedor).setOnClickListener(v -> exportarPdf());
+        vista.findViewById(R.id.cardMiNegocioResumen).setOnClickListener(v ->
+                Navigation.findNavController(vista).popBackStack());
+    }
+
+    private void exportarPdf() {
+        List<Publicacion> lista = viewModel.getPublicaciones().getValue();
+        List<Publicacion> snapshot = lista == null ? Collections.emptyList() : lista;
+        Context appContext = requireContext().getApplicationContext();
+        pdfExecutor.execute(() -> {
+            try {
+                File archivo = CatalogoVendedorPdfGenerator.exportar(
+                        appContext, nombreNegocio, snapshot);
+                principal.post(() -> {
+                    if (isAdded()) {
+                        abrirPdf(archivo);
+                    }
+                });
+            } catch (IOException e) {
+                principal.post(() -> {
+                    if (isAdded()) {
+                        Toast.makeText(requireContext(),
+                                getString(R.string.vendedor_reporte_error, e.getMessage()),
+                                Toast.LENGTH_LONG).show();
+                    }
+                });
+            }
+        });
+    }
+
+    private void abrirPdf(File archivo) {
+        Uri uri = FileProvider.getUriForFile(requireContext(),
+                requireContext().getPackageName() + ".fileprovider", archivo);
+        Intent intent = new Intent(Intent.ACTION_VIEW)
+                .setDataAndType(uri, "application/pdf")
+                .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+        try {
+            startActivity(intent);
+        } catch (ActivityNotFoundException e) {
+            Toast.makeText(requireContext(),
+                    getString(R.string.vendedor_reporte_guardado, archivo.getAbsolutePath()),
+                    Toast.LENGTH_LONG).show();
+        }
     }
 
     @Override
@@ -136,6 +205,11 @@ public final class MisProductosFragment extends Fragment
         }
         Navigation.findNavController(requireView())
                 .navigate(R.id.action_mis_productos_to_form, argumentos);
+    }
+
+    @Override
+    public void onFotos(Publicacion publicacion) {
+        onEditar(publicacion);
     }
 
     @Override

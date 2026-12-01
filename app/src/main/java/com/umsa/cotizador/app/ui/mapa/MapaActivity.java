@@ -9,6 +9,7 @@ import androidx.lifecycle.ViewModelProvider;
 import com.umsa.cotizador.app.R;
 import com.umsa.cotizador.app.data.repository.ListaDeseosRepositoryFactory;
 import com.umsa.cotizador.app.data.repository.MapaRepositoryFactory;
+import com.umsa.cotizador.app.ui.common.NavegacionCompradorHelper;
 import com.umsa.cotizador.app.viewmodel.ListaDeseosViewModel;
 import com.umsa.cotizador.app.viewmodel.ListaDeseosViewModelFactory;
 import com.umsa.cotizador.app.viewmodel.MapaViewModel;
@@ -28,6 +29,8 @@ public final class MapaActivity extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_mapa);
+        NavegacionCompradorHelper.configurarSecundaria(
+                this, findViewById(R.id.bottomNavMapa), R.id.nav_mapa);
         viewModel = new ViewModelProvider(this,
                 new MapaViewModelFactory(MapaRepositoryFactory.crear(this)))
                 .get(MapaViewModel.class);

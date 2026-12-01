@@ -91,11 +91,8 @@ public final class ResultadoBusquedaAdapter
     static final class ResultadoViewHolder extends RecyclerView.ViewHolder {
         private final ImageView foto;
         private final TextView nombreProducto;
-        private final TextView categoria;
         private final TextView precio;
         private final TextView masBarato;
-        private final TextView descripcion;
-        private final TextView especificaciones;
         private final TextView negocio;
         private final MaterialButton comparar;
         private final MaterialButton mapa;
@@ -105,11 +102,8 @@ public final class ResultadoBusquedaAdapter
             super(vista);
             foto = vista.findViewById(R.id.ivFotoResultado);
             nombreProducto = vista.findViewById(R.id.tvProductoResultado);
-            categoria = vista.findViewById(R.id.tvCategoriaResultado);
             precio = vista.findViewById(R.id.tvPrecioResultado);
             masBarato = vista.findViewById(R.id.tvMasBaratoResultado);
-            descripcion = vista.findViewById(R.id.tvDescripcionResultado);
-            especificaciones = vista.findViewById(R.id.tvEspecificacionesResultado);
             negocio = vista.findViewById(R.id.tvNegocioResultado);
             comparar = vista.findViewById(R.id.btnCompararResultado);
             mapa = vista.findViewById(R.id.btnMapaResultado);
@@ -123,25 +117,21 @@ public final class ResultadoBusquedaAdapter
             Negocio puesto = item.getNegocio();
 
             nombreProducto.setText(producto.getNombre());
-            String nomCat = producto.getNombreCategoria();
-            categoria.setText(nomCat == null || nomCat.isEmpty()
-                    ? itemView.getContext().getString(R.string.catalogo_sin_categoria)
-                    : nomCat);
             precio.setText(Formato.dinero(item.getPrecio().doubleValue()));
             masBarato.setVisibility(item.isMasBarata() ? View.VISIBLE : View.GONE);
 
-            String desc = producto.getDescripcion() == null ? "" : producto.getDescripcion().trim();
-            descripcion.setVisibility(desc.isEmpty() ? View.GONE : View.VISIBLE);
-            descripcion.setText(desc);
-
-            String especs = producto.getEspecificaciones();
-            especificaciones.setVisibility(especs.isEmpty() ? View.GONE : View.VISIBLE);
-            especificaciones.setText(especs);
-
-            String direccion = puesto.getDireccion() == null ? "" : puesto.getDireccion().trim();
-            negocio.setText(direccion.isEmpty()
-                    ? puesto.getNombre()
-                    : puesto.getNombre() + " · " + direccion);
+            StringBuilder meta = new StringBuilder();
+            String dir = puesto.getDireccion() == null ? "" : puesto.getDireccion().trim();
+            if (!dir.isEmpty()) {
+                meta.append(dir).append(" — ");
+            }
+            meta.append(puesto.getNombre());
+            String nomCat = producto.getNombreCategoria();
+            if (nomCat != null && !nomCat.isEmpty()) {
+                meta.append(" · ").append(nomCat);
+            }
+            meta.append(" · stock ").append(publicacion.getStock());
+            negocio.setText(meta.toString());
 
             cargarPortada(publicacion);
             comparar.setVisibility(mostrarComparar ? View.VISIBLE : View.GONE);
@@ -153,18 +143,13 @@ public final class ResultadoBusquedaAdapter
 
         private void cargarPortada(Publicacion publicacion) {
             List<ImagenProducto> imagenes = publicacion.getImagenes();
-            String url = imagenes.isEmpty()
-                    ? ""
-                    : imagenes.get(0).urlPublica(BuildConfig.SUPABASE_URL);
-            if (url.isEmpty()) {
-                foto.setImageResource(android.R.drawable.ic_menu_gallery);
+            if (imagenes.isEmpty() || BuildConfig.SUPABASE_URL.isEmpty()) {
+                foto.setVisibility(View.GONE);
                 return;
             }
-            Glide.with(foto.getContext())
-                    .load(url)
-                    .placeholder(android.R.drawable.ic_menu_gallery)
-                    .error(android.R.drawable.ic_menu_gallery)
-                    .into(foto);
+            foto.setVisibility(View.VISIBLE);
+            String url = imagenes.get(0).urlPublica(BuildConfig.SUPABASE_URL);
+            Glide.with(foto.getContext()).load(url).into(foto);
         }
     }
 }
