@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Uyustus Cotizador</string>
+    <string name="auth_brand">UYUSTUS · COTIZADOR</string>
+    <string name="auth_titulo">Tu sesión de cotización</string>
+    <string name="auth_subtitulo">Entra con Auth0 para guardar tu historial, calificar y comentar.</string>
+    <string name="auth_boton_ingresar">Iniciar sesión con Auth0</string>
+    <string name="auth_boton_anonimo">Continuar como comprador sin sesión</string>
+    <string name="auth_aviso">Acceso seguro con Auth0. La app nunca guarda tu contraseña.</string>
+    <string name="auth_error_config">Auth0 no está configurado en local.properties.</string>
+    <string name="perfil_titulo">Tu perfil</string>
+    <string name="perfil_correo">Correo</string>
+    <string name="perfil_rol">Rol</string>
+    <string name="perfil_estado">Estado</string>
+    <string name="perfil_id">Identificador</string>
+    <string name="perfil_continuar">Continuar</string>
+    <string name="perfil_cerrar">Cerrar sesión</string>
+</resources>
