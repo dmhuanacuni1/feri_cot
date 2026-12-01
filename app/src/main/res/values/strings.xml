@@ -15,4 +15,16 @@
     <string name="perfil_id">Identificador</string>
     <string name="perfil_continuar">Continuar</string>
     <string name="perfil_cerrar">Cerrar sesión</string>
+    <string name="negocios_titulo">Mis negocios y puestos</string>
+    <string name="negocios_subtitulo">Registra tu puesto con su ubicación en el mapa y una referencia escrita.</string>
+    <string name="negocios_nuevo">Nuevo negocio</string>
+    <string name="negocios_form_titulo">Datos del puesto</string>
+    <string name="negocios_nombre">Nombre del negocio</string>
+    <string name="negocios_descripcion">Descripción</string>
+    <string name="negocios_direccion">Calle, pasillo y puesto</string>
+    <string name="negocios_ubicacion">Ubicación en el mapa</string>
+    <string name="negocios_elegir_mapa">Elegir en el mapa</string>
+    <string name="negocios_guardar">Guardar negocio</string>
+    <string name="negocios_editar">Editar</string>
+    <string name="negocios_eliminar">Eliminar</string>
 </resources>

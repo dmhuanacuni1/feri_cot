@@ -1,6 +1,8 @@
 package com.umsa.cotizador.app.utils;
 
-/** Validaciones compartidas del módulo 01 (R01–R06). */
+import java.math.BigDecimal;
+
+/** Validaciones compartidas de usuarios, negocios y catálogo (R01–R17). */
 public final class Validaciones {
     private Validaciones() {
         // Utilitario.
@@ -14,5 +16,17 @@ public final class Validaciones {
     /** Valida el formato básico de un correo antes de enviarlo a Supabase. */
     public static boolean correoValido(String correo) {
         return correo != null && correo.matches("^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$");
+    }
+
+    /** Valida que la latitud esté en el rango permitido por DECIMAL(10,8). */
+    public static boolean latitudValida(BigDecimal latitud) {
+        return latitud != null && latitud.compareTo(new BigDecimal("-90")) >= 0
+                && latitud.compareTo(new BigDecimal("90")) <= 0;
+    }
+
+    /** Valida que la longitud esté en el rango permitido por DECIMAL(11,8). */
+    public static boolean longitudValida(BigDecimal longitud) {
+        return longitud != null && longitud.compareTo(new BigDecimal("-180")) >= 0
+                && longitud.compareTo(new BigDecimal("180")) <= 0;
     }
 }

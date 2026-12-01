@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<navigation xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/nav_negocios"
+    app:startDestination="@id/misNegociosFragment">
+
+    <fragment
+        android:id="@+id/misNegociosFragment"
+        android:name="com.umsa.cotizador.app.ui.catalogo.MisNegociosFragment"
+        android:label="@string/negocios_titulo"
+        android:layout="@layout/fragment_mis_negocios">
+        <action
+            android:id="@+id/action_mis_negocios_to_form"
+            app:destination="@id/negocioFormFragment" />
+    </fragment>
+
+    <fragment
+        android:id="@+id/negocioFormFragment"
+        android:name="com.umsa.cotizador.app.ui.catalogo.NegocioFormFragment"
+        android:label="@string/negocios_form_titulo"
+        android:layout="@layout/fragment_negocio_form" />
+
+</navigation>

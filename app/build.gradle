@@ -112,3 +112,32 @@ tasks.register('pmdMod01', Pmd) {
     ruleSetFiles = rootProject.files('config/pmd/ruleset.xml')
     ignoreFailures = true
 }
+
+// Codigo del modulo 02 (negocios y puestos).
+def mod02Sources = fileTree('src/main/java') {
+    include 'com/umsa/cotizador/app/data/model/Negocio.java'
+    include 'com/umsa/cotizador/app/data/remote/*Negocio*.java'
+    include 'com/umsa/cotizador/app/data/repository/*Negocio*.java'
+    include 'com/umsa/cotizador/app/ui/catalogo/**'
+    include 'com/umsa/cotizador/app/viewmodel/NegocioViewModel*.java'
+    include 'com/umsa/cotizador/app/utils/Validaciones.java'
+}
+
+tasks.register('checkstyleMod02', Checkstyle) {
+    description = 'Checkstyle del módulo 02 (negocios y puestos).'
+    group = 'verification'
+    source = mod02Sources
+    classpath = files()
+    configFile = rootProject.file('config/checkstyle/checkstyle.xml')
+    ignoreFailures = true
+}
+
+tasks.register('pmdMod02', Pmd) {
+    description = 'PMD del módulo 02 (negocios y puestos).'
+    group = 'verification'
+    source = mod02Sources
+    classpath = files()
+    ruleSets = []
+    ruleSetFiles = rootProject.files('config/pmd/ruleset.xml')
+    ignoreFailures = true
+}
