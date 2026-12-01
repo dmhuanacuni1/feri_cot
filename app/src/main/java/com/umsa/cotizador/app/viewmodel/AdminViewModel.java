@@ -8,6 +8,7 @@ import com.umsa.cotizador.app.data.Callback;
 import com.umsa.cotizador.app.data.model.Negocio;
 import com.umsa.cotizador.app.data.model.Reporte;
 import com.umsa.cotizador.app.data.model.ResultadoBusqueda;
+import com.umsa.cotizador.app.data.model.ResumenAdmin;
 import com.umsa.cotizador.app.data.model.Usuario;
 import com.umsa.cotizador.app.data.repository.AdminRepository;
 
@@ -25,6 +26,7 @@ public final class AdminViewModel extends ViewModel {
             new MutableLiveData<>(Collections.emptyList());
     private final MutableLiveData<List<Reporte>> reportes =
             new MutableLiveData<>(Collections.emptyList());
+    private final MutableLiveData<ResumenAdmin> resumen = new MutableLiveData<>();
     private final MutableLiveData<Boolean> cargando = new MutableLiveData<>(false);
     private final MutableLiveData<String> error = new MutableLiveData<>();
     private final MutableLiveData<String> aviso = new MutableLiveData<>();
@@ -52,6 +54,11 @@ public final class AdminViewModel extends ViewModel {
     /** Lista de reportes de veracidad. */
     public LiveData<List<Reporte>> getReportes() {
         return reportes;
+    }
+
+    /** Resumen estadístico consolidado de la plataforma. */
+    public LiveData<ResumenAdmin> getResumen() {
+        return resumen;
     }
 
     /** true mientras hay una operación administrativa en curso. */
@@ -203,6 +210,23 @@ public final class AdminViewModel extends ViewModel {
             public void onExito(Void dato) {
                 aviso.setValue("Reporte marcado como " + nuevoEstado);
                 cargarReportes();
+            }
+
+            @Override
+            public void onError(String mensaje) {
+                fallar(mensaje);
+            }
+        });
+    }
+
+    /** Carga métricas e información consolidada para informes PDF del administrador. */
+    public void cargarResumen() {
+        iniciarCarga();
+        repositorio.obtenerResumenAdmin(new Callback<ResumenAdmin>() {
+            @Override
+            public void onExito(ResumenAdmin dato) {
+                cargando.setValue(false);
+                resumen.setValue(dato);
             }
 
             @Override

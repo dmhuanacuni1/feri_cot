@@ -4,6 +4,7 @@ import com.umsa.cotizador.app.data.Callback;
 import com.umsa.cotizador.app.data.model.Negocio;
 import com.umsa.cotizador.app.data.model.Reporte;
 import com.umsa.cotizador.app.data.model.ResultadoBusqueda;
+import com.umsa.cotizador.app.data.model.ResumenAdmin;
 import com.umsa.cotizador.app.data.model.Usuario;
 
 import java.util.List;
@@ -35,6 +36,9 @@ public interface AdminRepository {
 
     /** Cambia el estado de un reporte (Pendiente, Revisado, Descartado). */
     void cambiarEstadoReporte(String idReporte, String nuevoEstado, Callback<Void> callback);
+
+    /** Genera el resumen estadístico y operativo consolidado para reportes PDF (R40–R44). */
+    void obtenerResumenAdmin(Callback<ResumenAdmin> callback);
 
     /** true cuando el usuario en sesión tiene rol Administrador. */
     boolean esAdministrador();

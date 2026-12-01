@@ -18,7 +18,9 @@ import com.umsa.cotizador.app.data.model.CredencialesAuth0;
 import com.umsa.cotizador.app.data.model.Negocio;
 import com.umsa.cotizador.app.data.model.Publicacion;
 import com.umsa.cotizador.app.data.model.Reporte;
+import com.umsa.cotizador.app.data.model.ResumenAdmin;
 import com.umsa.cotizador.app.data.model.Rol;
+import com.umsa.cotizador.app.data.model.Usuario;
 import com.umsa.cotizador.app.data.remote.AdminDataSource;
 
 import org.junit.Before;
@@ -236,6 +238,51 @@ public class AdminRepositoryImplTest {
         assertNull(error.get());
         assertEquals(1, recibido.get().size());
         assertEquals("rep-1", recibido.get().get(0).getId());
+    }
+
+    /** El resumen administrativo consolida usuarios, negocios, publicaciones y reportes. */
+    @Test
+    @SuppressWarnings("unchecked")
+    public void obtenerResumenAdminConsolidaMetricas() {
+        doAnswer(inv -> {
+            ((Callback<List<Usuario>>) inv.getArgument(0)).onExito(
+                    Collections.singletonList(new Usuario("u-1", "a|1", "c@u.bo",
+                            Rol.COMPRADOR, "Activo")));
+            return null;
+        }).when(remoto).listarUsuarios(any());
+        doAnswer(inv -> {
+            ((Callback<List<Negocio>>) inv.getArgument(0)).onExito(Collections.emptyList());
+            return null;
+        }).when(remoto).listarNegocios(any());
+        doAnswer(inv -> {
+            ((Callback<List<?>>) inv.getArgument(0)).onExito(Collections.emptyList());
+            return null;
+        }).when(remoto).listarPublicaciones(any());
+        doAnswer(inv -> {
+            ((Callback<List<Reporte>>) inv.getArgument(0)).onExito(
+                    Collections.singletonList(new Reporte("rep-1", "u-1", "n-1",
+                            "Puesto 1", "c@u.bo", "Motivo", Reporte.ESTADO_PENDIENTE, null)));
+            return null;
+        }).when(remoto).listarReportes(any());
+
+        AtomicReference<ResumenAdmin> resumen = new AtomicReference<>();
+        AtomicReference<String> error = new AtomicReference<>();
+        repositorio.obtenerResumenAdmin(new Callback<ResumenAdmin>() {
+            @Override
+            public void onExito(ResumenAdmin dato) {
+                resumen.set(dato);
+            }
+
+            @Override
+            public void onError(String mensaje) {
+                error.set(mensaje);
+            }
+        });
+
+        assertNull(error.get());
+        assertEquals(1, resumen.get().getTotalUsuarios());
+        assertEquals(1, resumen.get().getCompradores());
+        assertEquals(1, resumen.get().getReportesPendientes());
     }
 
     private Callback<Void> capturarError(AtomicReference<String> destino) {

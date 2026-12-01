@@ -6,9 +6,11 @@ import com.umsa.cotizador.app.data.model.Negocio;
 import com.umsa.cotizador.app.data.model.Publicacion;
 import com.umsa.cotizador.app.data.model.Reporte;
 import com.umsa.cotizador.app.data.model.ResultadoBusqueda;
+import com.umsa.cotizador.app.data.model.ResumenAdmin;
 import com.umsa.cotizador.app.data.model.Rol;
 import com.umsa.cotizador.app.data.model.Usuario;
 import com.umsa.cotizador.app.data.remote.AdminDataSource;
+import com.umsa.cotizador.app.utils.ResumenAdminCalculator;
 import com.umsa.cotizador.app.utils.Validaciones;
 
 import java.util.List;
@@ -148,6 +150,67 @@ public final class AdminRepositoryImpl implements AdminRepository {
         }
         CredencialesAuth0 credenciales = sesion.credenciales();
         return credenciales != null && Rol.ADMINISTRADOR.equals(credenciales.getRolClaim());
+    }
+
+    @Override
+    public void obtenerResumenAdmin(Callback<ResumenAdmin> callback) {
+        if (!esAdministrador()) {
+            fallar(callback, SIN_PERMISO);
+            return;
+        }
+        executor.execute(() -> cargarResumenSecuencial(callback));
+    }
+
+    private void cargarResumenSecuencial(Callback<ResumenAdmin> callback) {
+        remoto.listarUsuarios(new Callback<List<Usuario>>() {
+            @Override
+            public void onExito(List<Usuario> usuarios) {
+                remoto.listarNegocios(new Callback<List<Negocio>>() {
+                    @Override
+                    public void onExito(List<Negocio> negocios) {
+                        cargarPublicacionesYReportes(usuarios, negocios, callback);
+                    }
+
+                    @Override
+                    public void onError(String mensaje) {
+                        fallar(callback, mensaje);
+                    }
+                });
+            }
+
+            @Override
+            public void onError(String mensaje) {
+                fallar(callback, mensaje);
+            }
+        });
+    }
+
+    private void cargarPublicacionesYReportes(List<Usuario> usuarios,
+                                              List<Negocio> negocios,
+                                              Callback<ResumenAdmin> callback) {
+        remoto.listarPublicaciones(new Callback<List<ResultadoBusqueda>>() {
+            @Override
+            public void onExito(List<ResultadoBusqueda> publicaciones) {
+                remoto.listarReportes(new Callback<List<Reporte>>() {
+                    @Override
+                    public void onExito(List<Reporte> reportes) {
+                        ResumenAdmin resumen = ResumenAdminCalculator.calcular(
+                                usuarios, negocios, publicaciones, reportes);
+                        dispatcher.ejecutar(() -> callback.onExito(resumen));
+                    }
+
+                    @Override
+                    public void onError(String mensaje) {
+                        fallar(callback, mensaje);
+                    }
+                });
+            }
+
+            @Override
+            public void onError(String mensaje) {
+                fallar(callback, mensaje);
+            }
+        });
     }
 
     private <T> Callback<T> reenviar(Callback<T> destino) {

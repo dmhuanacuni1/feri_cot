@@ -17,6 +17,7 @@ import com.umsa.cotizador.app.data.model.Producto;
 import com.umsa.cotizador.app.data.model.Publicacion;
 import com.umsa.cotizador.app.data.model.Reporte;
 import com.umsa.cotizador.app.data.model.ResultadoBusqueda;
+import com.umsa.cotizador.app.data.model.ResumenAdmin;
 import com.umsa.cotizador.app.data.model.Rol;
 import com.umsa.cotizador.app.data.model.Usuario;
 import com.umsa.cotizador.app.data.repository.AdminRepository;
@@ -159,6 +160,28 @@ public class AdminViewModelTest {
         viewModel.cargarReportes();
 
         assertEquals("sin permisos", viewModel.getError().getValue());
+        assertEquals(Boolean.FALSE, viewModel.getCargando().getValue());
+    }
+
+    /** Cargar resumen publica el ResumenAdmin consolidado en la UI. */
+    @Test
+    @SuppressWarnings("unchecked")
+    public void cargarResumenPublicaMetricas() {
+        ResumenAdmin resumen = new ResumenAdmin(
+                4, 2, 1, 1, 0,
+                2, 1, 1, 0,
+                5, 4, 2, 1,
+                3, 1, 1, 1,
+                Collections.emptyList(), Collections.emptyList(),
+                Collections.emptyList(), Collections.emptyList());
+        doAnswer(inv -> {
+            ((Callback<ResumenAdmin>) inv.getArgument(0)).onExito(resumen);
+            return null;
+        }).when(repositorio).obtenerResumenAdmin(any());
+
+        viewModel.cargarResumen();
+
+        assertEquals(resumen, viewModel.getResumen().getValue());
         assertEquals(Boolean.FALSE, viewModel.getCargando().getValue());
     }
 }

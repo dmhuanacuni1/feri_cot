@@ -136,4 +136,20 @@
     <string name="admin_detalle_reporte">Motivo: %1$s · Fecha: %2$s</string>
     <string name="admin_verificado_si">Verificado</string>
     <string name="admin_verificado_no">Sin verificar</string>
+    <string name="admin_btn_informe_pdf">Informe PDF</string>
+    <string name="admin_resumen_titulo">Informes y estadísticas</string>
+    <string name="admin_resumen_subtitulo">Resumen operativo de la Feria Uyustus y exportación a PDF.</string>
+    <string name="admin_resumen_actualizar">Actualizar datos</string>
+    <string name="admin_resumen_exportar">Exportar informe PDF</string>
+    <string name="admin_resumen_tipo_label">Tipo de informe a exportar</string>
+    <string name="admin_resumen_tipo_general">Informe general completo</string>
+    <string name="admin_resumen_tipo_negocios">Negocios y puestos</string>
+    <string name="admin_resumen_tipo_publicaciones">Publicaciones y veracidad</string>
+    <string name="admin_resumen_tipo_reportes">Reportes de compradores</string>
+    <string name="admin_resumen_usuarios">Usuarios (%1$d): %2$d compradores · %3$d vendedores · %4$d admin · %5$d suspendidos</string>
+    <string name="admin_resumen_negocios">Negocios (%1$d): %2$d activos · %3$d en revisión · %4$d suspendidos</string>
+    <string name="admin_resumen_publicaciones">Publicaciones (%1$d): %2$d activas · %3$d verificadas · %4$d suspendidas</string>
+    <string name="admin_resumen_reportes">Reportes (%1$d): %2$d pendientes · %3$d revisados · %4$d descartados</string>
+    <string name="admin_pdf_guardado">Informe guardado en %1$s</string>
+    <string name="admin_pdf_error">No se pudo generar el informe PDF: %1$s</string>
 </resources>

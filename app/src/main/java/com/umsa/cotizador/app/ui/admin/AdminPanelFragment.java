@@ -12,6 +12,7 @@ import android.widget.Toast;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
+import androidx.navigation.Navigation;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
@@ -72,6 +73,9 @@ public final class AdminPanelFragment extends Fragment {
         adapter = new AdminItemAdapter();
         lista.setAdapter(adapter);
 
+        vista.findViewById(R.id.btnResumenPdfAdmin).setOnClickListener(v ->
+                Navigation.findNavController(vista)
+                        .navigate(R.id.action_adminPanel_to_adminResumen));
         vista.findViewById(R.id.btnCuentaAdmin).setOnClickListener(v ->
                 startActivity(new Intent(requireContext(), AuthActivity.class)));
 
