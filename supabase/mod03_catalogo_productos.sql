@@ -41,6 +41,8 @@ update public.productos
    and caracteristicas is not null
    and caracteristicas <> '{}'::jsonb;
 
+alter table public.productos drop constraint if exists productos_estado_check;
+
 update public.productos
    set estado = 'Activo'
  where estado = 'ACTIVO';
@@ -48,7 +50,6 @@ update public.productos
    set estado = 'Inactivo'
  where estado = 'INACTIVO';
 
-alter table public.productos drop constraint if exists productos_estado_check;
 alter table public.productos add constraint productos_estado_check
   check (estado in ('Activo', 'Inactivo', 'ACTIVO', 'INACTIVO'));
 
@@ -91,10 +92,11 @@ alter table public.publicaciones drop constraint if exists publicaciones_stock_c
 alter table public.publicaciones add constraint publicaciones_stock_check
   check (stock >= 0);
 
+alter table public.publicaciones drop constraint if exists publicaciones_estado_check;
+
 update public.publicaciones set estado = 'Activa'     where estado = 'ACTIVO';
 update public.publicaciones set estado = 'Suspendida' where estado = 'INACTIVO';
 
-alter table public.publicaciones drop constraint if exists publicaciones_estado_check;
 alter table public.publicaciones add constraint publicaciones_estado_check
   check (estado in ('Activa', 'Suspendida', 'Agotada', 'ACTIVO', 'INACTIVO'));
 alter table public.publicaciones alter column estado set default 'Activa';
