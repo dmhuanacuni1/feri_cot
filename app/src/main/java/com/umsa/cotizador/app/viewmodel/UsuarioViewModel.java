@@ -2,6 +2,7 @@ package com.umsa.cotizador.app.viewmodel;
 
 import android.app.Activity;
 
+import androidx.annotation.Nullable;
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
 import androidx.lifecycle.ViewModel;
@@ -10,7 +11,7 @@ import com.umsa.cotizador.app.data.Callback;
 import com.umsa.cotizador.app.data.model.Usuario;
 import com.umsa.cotizador.app.data.repository.UsuarioRepository;
 
-/** Expone el estado de la sesión, perfil y rol a la UI de autenticación (MVVM). */
+/** Expone el estado de la sesión, perfil y rol directo a la UI de autenticación (MVVM). */
 public final class UsuarioViewModel extends ViewModel {
     private final UsuarioRepository repositorio;
     private final MutableLiveData<Usuario> usuario = new MutableLiveData<>();
@@ -33,7 +34,7 @@ public final class UsuarioViewModel extends ViewModel {
         return error;
     }
 
-    /** Mensaje de confirmación tras actualizar perfil o activar rol de vendedor. */
+    /** Mensaje de confirmación tras actualizar perfil o rol. */
     public LiveData<String> getAviso() {
         return aviso;
     }
@@ -45,9 +46,14 @@ public final class UsuarioViewModel extends ViewModel {
 
     /** Inicia Universal Login y sincroniza el perfil. */
     public void iniciarSesion(Activity actividad) {
+        iniciarSesion(actividad, null);
+    }
+
+    /** Inicia Universal Login asignando directamente el rol solicitado (Comprador o Vendedor). */
+    public void iniciarSesion(Activity actividad, @Nullable String rolSolicitado) {
         cargando.setValue(true);
         error.setValue(null);
-        repositorio.iniciarSesion(actividad, new Callback<Usuario>() {
+        Callback<Usuario> cb = new Callback<Usuario>() {
             @Override
             public void onExito(Usuario dato) {
                 cargando.setValue(false);
@@ -59,7 +65,12 @@ public final class UsuarioViewModel extends ViewModel {
                 cargando.setValue(false);
                 error.setValue(mensaje);
             }
-        });
+        };
+        if (rolSolicitado == null) {
+            repositorio.iniciarSesion(actividad, cb);
+        } else {
+            repositorio.iniciarSesion(actividad, rolSolicitado, cb);
+        }
     }
 
     /** Recupera la sesión guardada al abrir la app. */
@@ -83,16 +94,15 @@ public final class UsuarioViewModel extends ViewModel {
         });
     }
 
-    /** Habilita el rol Vendedor para el comprador actual y actualiza el perfil visible. */
-    public void activarVendedor() {
+    /** Cambia directamente la sesión activa al rol indicado (Comprador o Vendedor). */
+    public void seleccionarRolDirecto(String rolSolicitado) {
         cargando.setValue(true);
         error.setValue(null);
-        repositorio.activarVendedor(new Callback<Usuario>() {
+        repositorio.seleccionarRolDirecto(rolSolicitado, new Callback<Usuario>() {
             @Override
             public void onExito(Usuario dato) {
                 cargando.setValue(false);
                 usuario.setValue(dato);
-                aviso.setValue("Cuenta activada como Vendedor");
             }
 
             @Override

@@ -58,15 +58,26 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:enabled="false"
-                    android:text="@string/auth_boton_ingresar" />
+                    android:text="@string/auth_ingresar_comprador" />
 
                 <com.google.android.material.button.MaterialButton
-                    android:id="@+id/btnAnonimo"
+                    android:id="@+id/btnAuth0Vendedor"
                     style="@style/UyustusOutlinedPillButton"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="10dp"
-                    android:text="@string/auth_boton_anonimo" />
+                    android:enabled="false"
+                    android:text="@string/auth_ingresar_vendedor" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnAnonimo"
+                    style="@style/Widget.MaterialComponents.Button.TextButton"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:text="@string/auth_boton_anonimo"
+                    android:textAllCaps="false"
+                    android:textColor="@color/uyustus_secundario" />
 
                 <ProgressBar
                     android:id="@+id/progressAuth"

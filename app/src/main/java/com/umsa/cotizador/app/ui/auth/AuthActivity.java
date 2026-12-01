@@ -23,7 +23,7 @@ import com.umsa.cotizador.app.viewmodel.UsuarioViewModelFactory;
 
 /**
  * Activity anfitriona de la autenticación con Auth0 y del perfil del usuario (R01–R06, Mod 09).
- * Maneja retorno contextual cuando se abre desde botones "Iniciar sesión".
+ * Soporta registro/acceso directo como Comprador o Vendedor y retorno contextual.
  */
 public final class AuthActivity extends AppCompatActivity {
     /** Extra opcional para volver al buscador después de exigir acceso. */
@@ -32,6 +32,8 @@ public final class AuthActivity extends AppCompatActivity {
     public static final String DESTINO_BUSCAR = "buscar";
     /** Extra booleano para regresar a la pantalla origen tras autenticar con éxito. */
     public static final String EXTRA_RETORNO = "retorno_contextual";
+    /** Extra con el rol solicitado al registrarse o iniciar sesión (Comprador o Vendedor). */
+    public static final String EXTRA_ROL_SOLICITADO = "rol_solicitado";
 
     private UsuarioViewModel viewModel;
 
@@ -48,7 +50,7 @@ public final class AuthActivity extends AppCompatActivity {
 
         viewModel.getUsuario().observe(this, usuario -> {
             if (usuario != null) {
-                manejarUsuarioAutenticado();
+                manejarUsuarioAutenticado(usuario);
             }
         });
         viewModel.getError().observe(this, mensaje -> {
@@ -64,10 +66,15 @@ public final class AuthActivity extends AppCompatActivity {
         viewModel.restaurarSesion();
     }
 
-    private void manejarUsuarioAutenticado() {
+    private void manejarUsuarioAutenticado(Usuario usuario) {
         if (getIntent().getBooleanExtra(EXTRA_RETORNO, false)) {
             setResult(RESULT_OK);
             finish();
+            return;
+        }
+        String rolSolicitado = getIntent().getStringExtra(EXTRA_ROL_SOLICITADO);
+        if (Rol.VENDEDOR.equals(rolSolicitado) || Rol.COMPRADOR.equals(rolSolicitado)) {
+            abrirSegunRol(usuario);
             return;
         }
         navegarAPerfil();

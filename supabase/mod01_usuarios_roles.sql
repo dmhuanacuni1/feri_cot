@@ -106,7 +106,12 @@ begin
   end if;
 
   if new.id_rol is distinct from old.id_rol and not public.es_admin() then
-    raise exception 'Solo un administrador puede cambiar el rol de un usuario';
+    if old.estado = 'Activo'
+       and old.id_rol in ('Comprador', 'Vendedor')
+       and new.id_rol in ('Comprador', 'Vendedor') then
+      return new;
+    end if;
+    raise exception 'Solo un administrador puede asignar rol Administrador';
   end if;
 
   if new.estado is distinct from old.estado and not public.es_admin() then

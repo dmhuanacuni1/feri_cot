@@ -24,7 +24,7 @@ import com.umsa.cotizador.app.viewmodel.UsuarioViewModel;
 
 /**
  * Muestra y gestiona el perfil sincronizado del usuario (edición de correo,
- * activación de rol Vendedor, accesos rápidos y enrutamiento por rol) (R04–R06, Módulo 09).
+ * accesos rápidos y enrutamiento por rol) (R04–R06, Módulo 09).
  */
 public final class PerfilFragment extends Fragment {
     @Nullable
@@ -45,7 +45,6 @@ public final class PerfilFragment extends Fragment {
         TextView estado = vista.findViewById(R.id.tvEstado);
         TextView id = vista.findViewById(R.id.tvId);
         MaterialButton continuar = vista.findViewById(R.id.btnContinuar);
-        MaterialButton activarVendedor = vista.findViewById(R.id.btnActivarVendedor);
         MaterialButton editarCorreo = vista.findViewById(R.id.btnEditarCorreo);
         MaterialButton explorarCatalogo = vista.findViewById(R.id.btnExplorarCatalogo);
         MaterialButton listaDeseos = vista.findViewById(R.id.btnPerfilListaDeseos);
@@ -59,8 +58,6 @@ public final class PerfilFragment extends Fragment {
             rol.setText(usuario.getRol());
             estado.setText(usuario.getEstado());
             id.setText(usuario.getId());
-            activarVendedor.setVisibility(
-                    Rol.COMPRADOR.equals(usuario.getRol()) ? View.VISIBLE : View.GONE);
             explorarCatalogo.setVisibility(
                     Rol.COMPRADOR.equals(usuario.getRol()) ? View.GONE : View.VISIBLE);
         });
@@ -74,7 +71,6 @@ public final class PerfilFragment extends Fragment {
             }
         });
 
-        activarVendedor.setOnClickListener(v -> confirmarActivarVendedor(viewModel));
         editarCorreo.setOnClickListener(v -> abrirDialogoEditarCorreo(viewModel));
         explorarCatalogo.setOnClickListener(v -> actividad.continuarAnonimo());
         listaDeseos.setOnClickListener(v ->
@@ -82,16 +78,6 @@ public final class PerfilFragment extends Fragment {
 
         cerrar.setOnClickListener(v -> viewModel.cerrarSesion(actividad,
                 () -> Navigation.findNavController(vista).navigate(R.id.action_perfil_to_login)));
-    }
-
-    private void confirmarActivarVendedor(UsuarioViewModel viewModel) {
-        new MaterialAlertDialogBuilder(requireContext())
-                .setTitle(R.string.perfil_activar_vendedor_titulo)
-                .setMessage(R.string.perfil_activar_vendedor_mensaje)
-                .setNegativeButton(android.R.string.cancel, null)
-                .setPositiveButton(R.string.perfil_activar_confirmar,
-                        (d, w) -> viewModel.activarVendedor())
-                .show();
     }
 
     private void abrirDialogoEditarCorreo(UsuarioViewModel viewModel) {

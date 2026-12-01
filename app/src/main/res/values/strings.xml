@@ -253,4 +253,7 @@
     <string name="admin_abrir">Abrir</string>
     <string name="catalogo_sin_fotos">[ Fotografía del producto ]</string>
     <string name="negocios_vacio">Registra primero tu negocio para gestionar su catálogo.</string>
+    <string name="auth_ingresar_comprador">Soy comprador · Iniciar sesión</string>
+    <string name="auth_ingresar_vendedor">Soy vendedor · Iniciar sesión</string>
+    <string name="inicio_soy_comprador">Soy comprador</string>
 </resources>
