@@ -51,6 +51,9 @@ public final class SupabaseUsuarioDataSource implements UsuarioDataSource {
             if (Validaciones.correoValido(credenciales.getCorreo())) {
                 cuerpo.put("correo", credenciales.getCorreo());
             }
+            if (Rol.VENDEDOR.equals(credenciales.getRolClaim())) {
+                cuerpo.put("id_rol", Rol.VENDEDOR);
+            }
             Map<String, String> parametros = new HashMap<>();
             parametros.put("on_conflict", "auth0_sub");
             cliente.post("usuarios", parametros, cuerpo.toString(), PREFER,

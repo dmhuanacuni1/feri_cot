@@ -200,6 +200,10 @@ public final class ClienteSupabase {
             return "Tu sesión de Auth0 expiró o no es válida. Vuelve a iniciar sesión; "
                     + "mientras tanto puedes buscar como invitado.";
         }
+        if (codigo == 403) {
+            return "Permiso denegado (403): verifica tu rol en Supabase y las políticas RLS. "
+                    + "Detalle: " + cuerpo;
+        }
         if (codigo == 404) {
             return "Supabase respondió 404. Ejecuta supabase/schema.sql y "
                     + "supabase/migracion_fase2.sql en el SQL Editor.";
