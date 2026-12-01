@@ -332,6 +332,35 @@ tasks.register('pmdMod08', Pmd) {
     ignoreFailures = false
 }
 
+// Codigo del modulo 09 (gestion de perfil y conversion a vendedor).
+def mod09Sources = fileTree('src/main/java') {
+    include 'com/umsa/cotizador/app/data/model/Usuario.java'
+    include 'com/umsa/cotizador/app/data/remote/SupabaseUsuarioDataSource.java'
+    include 'com/umsa/cotizador/app/data/remote/UsuarioDataSource.java'
+    include 'com/umsa/cotizador/app/data/repository/UsuarioRepository*.java'
+    include 'com/umsa/cotizador/app/ui/auth/**'
+    include 'com/umsa/cotizador/app/viewmodel/UsuarioViewModel*.java'
+}
+
+tasks.register('checkstyleMod09', Checkstyle) {
+    description = 'Checkstyle del módulo 09 (perfil de usuario).'
+    group = 'verification'
+    source = mod09Sources
+    classpath = files()
+    configFile = rootProject.file('config/checkstyle/checkstyle.xml')
+    ignoreFailures = false
+}
+
+tasks.register('pmdMod09', Pmd) {
+    description = 'PMD del módulo 09 (perfil de usuario).'
+    group = 'verification'
+    source = mod09Sources
+    classpath = files()
+    ruleSets = []
+    ruleSetFiles = rootProject.files('config/pmd/ruleset.xml')
+    ignoreFailures = false
+}
+
 // Codigo del modulo 10 (reportes y estadisticas en PDF).
 def mod10Sources = fileTree('src/main/java') {
     include 'com/umsa/cotizador/app/data/model/ResumenAdmin.java'
