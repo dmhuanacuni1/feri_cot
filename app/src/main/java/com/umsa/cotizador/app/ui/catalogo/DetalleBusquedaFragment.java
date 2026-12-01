@@ -18,6 +18,7 @@ import com.umsa.cotizador.app.R;
 import com.umsa.cotizador.app.data.model.Producto;
 import com.umsa.cotizador.app.data.model.Publicacion;
 import com.umsa.cotizador.app.ui.mapa.MapaActivity;
+import com.umsa.cotizador.app.ui.resenas.ResenasActivity;
 import com.umsa.cotizador.app.util.Formato;
 
 import java.math.BigDecimal;
@@ -43,6 +44,8 @@ public final class DetalleBusquedaFragment extends Fragment {
     public static final String ARG_STOCK = "stock";
     /** Argumento que indica si es la opción más barata. */
     public static final String ARG_MAS_BARATA = "mas_barata";
+    /** Argumento con el UUID del negocio. */
+    public static final String ARG_ID_NEGOCIO = "id_negocio";
     /** Argumento con el nombre del negocio. */
     public static final String ARG_NEGOCIO = "negocio";
     /** Argumento con la dirección o referencia escrita del puesto. */
@@ -98,6 +101,7 @@ public final class DetalleBusquedaFragment extends Fragment {
 
         String idPublicacion = args.getString(ARG_ID_PUBLICACION, "");
         String idProducto = args.getString(ARG_ID_PRODUCTO, "");
+        String idNegocio = args.getString(ARG_ID_NEGOCIO, "");
         String nombreProducto = args.getString(ARG_PRODUCTO, "");
         String nombreNegocio = args.getString(ARG_NEGOCIO, "");
         vista.findViewById(R.id.btnDetalleComparar).setOnClickListener(v -> {
@@ -120,6 +124,15 @@ public final class DetalleBusquedaFragment extends Fragment {
                     precio, args.getInt(ARG_STOCK, 0), Publicacion.ESTADO_ACTIVA, false, null,
                     Collections.emptyList());
             ((BusquedaActivity) requireActivity()).getListaDeseosViewModel().agregar(publicacion);
+        });
+        vista.findViewById(R.id.btnDetalleResenas).setOnClickListener(v -> {
+            Intent intent = new Intent(requireContext(), ResenasActivity.class);
+            intent.putExtra(ResenasActivity.EXTRA_ID_PRODUCTO, idProducto);
+            intent.putExtra(ResenasActivity.EXTRA_ID_PUBLICACION, idPublicacion);
+            intent.putExtra(ResenasActivity.EXTRA_ID_NEGOCIO, idNegocio);
+            intent.putExtra(ResenasActivity.EXTRA_NOMBRE_PRODUCTO, nombreProducto);
+            intent.putExtra(ResenasActivity.EXTRA_NOMBRE_NEGOCIO, nombreNegocio);
+            startActivity(intent);
         });
     }
 

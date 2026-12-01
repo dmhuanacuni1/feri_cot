@@ -358,3 +358,33 @@ tasks.register('pmdMod10', Pmd) {
     ruleSetFiles = rootProject.files('config/pmd/ruleset.xml')
     ignoreFailures = false
 }
+
+// Codigo del modulo 11 (calificaciones, comentarios y veracidad comunitaria).
+def mod11Sources = fileTree('src/main/java') {
+    include 'com/umsa/cotizador/app/data/model/Comentario.java'
+    include 'com/umsa/cotizador/app/data/model/ResumenCalificaciones.java'
+    include 'com/umsa/cotizador/app/data/remote/*Resenas*.java'
+    include 'com/umsa/cotizador/app/data/repository/*Resenas*.java'
+    include 'com/umsa/cotizador/app/ui/resenas/**'
+    include 'com/umsa/cotizador/app/utils/CalculadoraCalificaciones.java'
+    include 'com/umsa/cotizador/app/viewmodel/ResenasViewModel*.java'
+}
+
+tasks.register('checkstyleMod11', Checkstyle) {
+    description = 'Checkstyle del módulo 11 (calificaciones y comentarios).'
+    group = 'verification'
+    source = mod11Sources
+    classpath = files()
+    configFile = rootProject.file('config/checkstyle/checkstyle.xml')
+    ignoreFailures = false
+}
+
+tasks.register('pmdMod11', Pmd) {
+    description = 'PMD del módulo 11 (calificaciones y comentarios).'
+    group = 'verification'
+    source = mod11Sources
+    classpath = files()
+    ruleSets = []
+    ruleSetFiles = rootProject.files('config/pmd/ruleset.xml')
+    ignoreFailures = false
+}

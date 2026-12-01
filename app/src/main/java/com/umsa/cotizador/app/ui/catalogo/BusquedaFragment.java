@@ -216,6 +216,7 @@ public final class BusquedaFragment extends Fragment
                 resultado.getPrecio().toPlainString());
         argumentos.putInt(DetalleBusquedaFragment.ARG_STOCK, publicacion.getStock());
         argumentos.putBoolean(DetalleBusquedaFragment.ARG_MAS_BARATA, resultado.isMasBarata());
+        argumentos.putString(DetalleBusquedaFragment.ARG_ID_NEGOCIO, negocio.getId());
         argumentos.putString(DetalleBusquedaFragment.ARG_NEGOCIO, negocio.getNombre());
         argumentos.putString(DetalleBusquedaFragment.ARG_DIRECCION, negocio.getDireccion());
         List<ImagenProducto> imagenes = publicacion.getImagenes();
