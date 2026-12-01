@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<navigation xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/nav_resenas"
+    app:startDestination="@id/resenasFragment">
+
+    <fragment
+        android:id="@+id/resenasFragment"
+        android:name="com.umsa.cotizador.app.ui.resenas.ResenasFragment"
+        android:label="@string/resenas_titulo" />
+
+</navigation>

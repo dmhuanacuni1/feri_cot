@@ -152,4 +152,23 @@
     <string name="admin_resumen_reportes">Reportes (%1$d): %2$d pendientes · %3$d revisados · %4$d descartados</string>
     <string name="admin_pdf_guardado">Informe guardado en %1$s</string>
     <string name="admin_pdf_error">No se pudo generar el informe PDF: %1$s</string>
+    <string name="busqueda_valorar_reportar">Calificar, comentar o reportar</string>
+    <string name="resenas_titulo">Valoraciones y comentarios</string>
+    <string name="resenas_promedio_formato">Calificación promedio: %1$.1f ★ (%2$d voto(s))</string>
+    <string name="resenas_sin_votos">Sin calificaciones todavía. Sé el primero en valorar.</string>
+    <string name="resenas_login_aviso">Inicia sesión para calificar este producto, dejar comentarios o reportar el puesto.</string>
+    <string name="resenas_ir_login">Iniciar sesión</string>
+    <string name="resenas_tu_calificacion">Tu calificación (1 a 5 estrellas)</string>
+    <string name="resenas_tipo_label">Categoría del comentario</string>
+    <string name="resenas_comentario_hint">Ej. El precio publicado coincide con el puesto</string>
+    <string name="resenas_guardar">Guardar valoración y comentario</string>
+    <string name="resenas_reportar_puesto">Reportar este puesto</string>
+    <string name="resenas_comentarios_titulo">Comentarios de compradores</string>
+    <string name="resenas_comentarios_vacio">Todavía no hay comentarios para este producto.</string>
+    <string name="resenas_eliminar">Eliminar</string>
+    <string name="resenas_error_estrellas">Selecciona de 1 a 5 estrellas para calificar.</string>
+    <string name="resenas_reporte_titulo">Reportar puesto por veracidad</string>
+    <string name="resenas_reporte_mensaje">El administrador revisará este reporte.</string>
+    <string name="resenas_reporte_hint">Describe el problema (precio distinto, stock inexistente, etc.)</string>
+    <string name="resenas_reporte_enviar">Enviar reporte</string>
 </resources>
