@@ -152,6 +152,7 @@ def mod03Sources = fileTree('src/main/java') {
     include 'com/umsa/cotizador/app/data/repository/*Producto*.java'
     include 'com/umsa/cotizador/app/ui/catalogo/**'
     include 'com/umsa/cotizador/app/viewmodel/ProductoViewModel*.java'
+    include 'com/umsa/cotizador/app/utils/CatalogoVendedorPdfGenerator.java'
     include 'com/umsa/cotizador/app/utils/ImagenUtils.java'
     include 'com/umsa/cotizador/app/utils/Validaciones.java'
 }
@@ -184,7 +185,9 @@ def mod04Sources = fileTree('src/main/java') {
     include 'com/umsa/cotizador/app/data/repository/*Busqueda*.java'
     include 'com/umsa/cotizador/app/ui/catalogo/Busqueda*.java'
     include 'com/umsa/cotizador/app/ui/catalogo/DetalleBusquedaFragment.java'
+    include 'com/umsa/cotizador/app/ui/catalogo/InicioFragment.java'
     include 'com/umsa/cotizador/app/ui/catalogo/ResultadoBusquedaAdapter.java'
+    include 'com/umsa/cotizador/app/ui/common/**'
     include 'com/umsa/cotizador/app/viewmodel/BusquedaViewModel*.java'
     include 'com/umsa/cotizador/app/utils/OrdenadorBusqueda.java'
     include 'com/umsa/cotizador/app/utils/Validaciones.java'

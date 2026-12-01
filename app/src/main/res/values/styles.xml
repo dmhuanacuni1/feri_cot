@@ -11,4 +11,44 @@
         <item name="android:windowLightStatusBar">false</item>
         <item name="android:windowActionModeOverlay">true</item>
     </style>
+
+    <style name="UyustusCard" parent="Widget.MaterialComponents.CardView">
+        <item name="cardBackgroundColor">@android:color/white</item>
+        <item name="cardCornerRadius">16dp</item>
+        <item name="cardElevation">0dp</item>
+        <item name="strokeColor">@color/uyustus_borde</item>
+        <item name="strokeWidth">1dp</item>
+    </style>
+
+    <style name="UyustusPillButton" parent="Widget.MaterialComponents.Button">
+        <item name="backgroundTint">@color/uyustus_primary</item>
+        <item name="android:textColor">@android:color/white</item>
+        <item name="android:textAllCaps">false</item>
+        <item name="cornerRadius">24dp</item>
+        <item name="android:minHeight">48dp</item>
+    </style>
+
+    <style name="UyustusOutlinedButton" parent="Widget.MaterialComponents.Button.OutlinedButton">
+        <item name="strokeColor">@color/uyustus_borde</item>
+        <item name="strokeWidth">1dp</item>
+        <item name="android:textColor">@color/uyustus_primary</item>
+        <item name="android:textAllCaps">false</item>
+        <item name="cornerRadius">14dp</item>
+    </style>
+
+    <style name="UyustusOutlinedPillButton" parent="Widget.MaterialComponents.Button.OutlinedButton">
+        <item name="strokeColor">@color/uyustus_borde</item>
+        <item name="strokeWidth">1dp</item>
+        <item name="android:textColor">@color/uyustus_primary</item>
+        <item name="android:textAllCaps">false</item>
+        <item name="cornerRadius">24dp</item>
+        <item name="android:minHeight">44dp</item>
+    </style>
+
+    <style name="UyustusBottomNav" parent="Widget.MaterialComponents.BottomNavigationView">
+        <item name="android:background">@android:color/white</item>
+        <item name="itemIconTint">@color/uyustus_primary</item>
+        <item name="itemTextColor">@color/selector_bottom_nav</item>
+        <item name="labelVisibilityMode">labeled</item>
+    </style>
 </resources>

@@ -8,7 +8,7 @@ import androidx.appcompat.app.AppCompatActivity;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.navigation.NavController;
 import androidx.navigation.NavDestination;
-import androidx.navigation.Navigation;
+import androidx.navigation.fragment.NavHostFragment;
 
 import com.umsa.cotizador.app.R;
 import com.umsa.cotizador.app.data.model.Rol;
@@ -17,18 +17,21 @@ import com.umsa.cotizador.app.data.repository.UsuarioRepositoryFactory;
 import com.umsa.cotizador.app.ui.admin.AdministracionActivity;
 import com.umsa.cotizador.app.ui.catalogo.BusquedaActivity;
 import com.umsa.cotizador.app.ui.catalogo.NegociosActivity;
+import com.umsa.cotizador.app.ui.common.NavegacionCompradorHelper;
 import com.umsa.cotizador.app.viewmodel.UsuarioViewModel;
 import com.umsa.cotizador.app.viewmodel.UsuarioViewModelFactory;
 
 /**
- * Activity anfitriona del grafo de navegación de autenticación (R01–R06).
- * Solo enruta según el rol efectivo; la lógica vive en el repositorio y el ViewModel.
+ * Activity anfitriona de la autenticación con Auth0 y del perfil del usuario (R01–R06, Mod 09).
+ * Maneja retorno contextual cuando se abre desde botones "Iniciar sesión".
  */
 public final class AuthActivity extends AppCompatActivity {
     /** Extra opcional para volver al buscador después de exigir acceso. */
     public static final String EXTRA_DESTINO = "destino";
     /** Valor del extra que indica que hay que retomar la búsqueda. */
     public static final String DESTINO_BUSCAR = "buscar";
+    /** Extra booleano para regresar a la pantalla origen tras autenticar con éxito. */
+    public static final String EXTRA_RETORNO = "retorno_contextual";
 
     private UsuarioViewModel viewModel;
 
@@ -40,8 +43,13 @@ public final class AuthActivity extends AppCompatActivity {
                 new UsuarioViewModelFactory(UsuarioRepositoryFactory.crear(this)))
                 .get(UsuarioViewModel.class);
 
+        NavegacionCompradorHelper.configurarSecundaria(
+                this, findViewById(R.id.bottomNavPerfil), R.id.nav_perfil);
+
         viewModel.getUsuario().observe(this, usuario -> {
-            if (usuario != null) navegarAPerfil();
+            if (usuario != null) {
+                manejarUsuarioAutenticado();
+            }
         });
         viewModel.getError().observe(this, mensaje -> {
             if (mensaje != null && !mensaje.isEmpty()) {
@@ -56,9 +64,19 @@ public final class AuthActivity extends AppCompatActivity {
         viewModel.restaurarSesion();
     }
 
-    /** Muestra el perfil cuando hay sesión, sin repetir la navegación. */
+    private void manejarUsuarioAutenticado() {
+        if (getIntent().getBooleanExtra(EXTRA_RETORNO, false)) {
+            setResult(RESULT_OK);
+            finish();
+            return;
+        }
+        navegarAPerfil();
+    }
+
     private void navegarAPerfil() {
-        NavController controlador = Navigation.findNavController(this, R.id.nav_host_auth);
+        NavHostFragment host = (NavHostFragment) getSupportFragmentManager()
+                .findFragmentById(R.id.nav_host_auth);
+        NavController controlador = host.getNavController();
         NavDestination actual = controlador.getCurrentDestination();
         if (actual != null && actual.getId() == R.id.loginFragment) {
             controlador.navigate(R.id.action_login_to_perfil);
@@ -67,7 +85,10 @@ public final class AuthActivity extends AppCompatActivity {
 
     /** Acceso libre al catálogo: no crea ni guarda credenciales. */
     public void continuarAnonimo() {
-        startActivity(new Intent(this, BusquedaActivity.class));
+        Intent intent = new Intent(this, BusquedaActivity.class);
+        intent.putExtra(BusquedaActivity.EXTRA_DESTINO, BusquedaActivity.DESTINO_BUSCAR);
+        intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+        startActivity(intent);
         finish();
     }
 

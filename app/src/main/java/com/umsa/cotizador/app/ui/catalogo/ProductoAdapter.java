@@ -28,6 +28,9 @@ public final class ProductoAdapter extends RecyclerView.Adapter<ProductoAdapter.
         /** Abre el formulario precargado para editar el producto y su publicación. */
         void onEditar(Publicacion publicacion);
 
+        /** Abre el formulario para gestionar las fotografías del producto. */
+        void onFotos(Publicacion publicacion);
+
         /** Solicita confirmar la eliminación de la publicación. */
         void onEliminar(Publicacion publicacion);
     }
@@ -72,44 +75,29 @@ public final class ProductoAdapter extends RecyclerView.Adapter<ProductoAdapter.
     static final class ProductoViewHolder extends RecyclerView.ViewHolder {
         private final ImageView foto;
         private final TextView nombre;
-        private final TextView categoria;
         private final TextView precio;
-        private final TextView especificaciones;
         private final TextView estadoStock;
         private final TextView verificado;
         private final MaterialButton editar;
+        private final MaterialButton fotos;
         private final MaterialButton eliminar;
 
         ProductoViewHolder(View vista) {
             super(vista);
             foto = vista.findViewById(R.id.ivFotoProducto);
             nombre = vista.findViewById(R.id.tvNombreProducto);
-            categoria = vista.findViewById(R.id.tvCategoriaProducto);
             precio = vista.findViewById(R.id.tvPrecioProducto);
-            especificaciones = vista.findViewById(R.id.tvEspecificacionesProducto);
             estadoStock = vista.findViewById(R.id.tvEstadoStockProducto);
             verificado = vista.findViewById(R.id.tvVerificadoProducto);
             editar = vista.findViewById(R.id.btnEditarProducto);
+            fotos = vista.findViewById(R.id.btnFotosProducto);
             eliminar = vista.findViewById(R.id.btnEliminarProducto);
         }
 
         void bind(Publicacion publicacion, OnProductoClickListener listener) {
             Producto producto = publicacion.getProducto();
             nombre.setText(producto.getNombre());
-            String nomCat = producto.getNombreCategoria();
-            categoria.setText(nomCat == null || nomCat.isEmpty()
-                    ? itemView.getContext().getString(R.string.catalogo_sin_categoria)
-                    : nomCat);
             precio.setText(Formato.dinero(publicacion.getPrecio().doubleValue()));
-
-            String especs = producto.getEspecificaciones();
-            if (especs.isEmpty()) {
-                especificaciones.setVisibility(View.GONE);
-            } else {
-                especificaciones.setVisibility(View.VISIBLE);
-                especificaciones.setText(especs);
-            }
-
             estadoStock.setText(itemView.getContext().getString(
                     R.string.catalogo_stock_formato,
                     publicacion.getStock(),
@@ -118,6 +106,7 @@ public final class ProductoAdapter extends RecyclerView.Adapter<ProductoAdapter.
 
             cargarPortada(publicacion);
             editar.setOnClickListener(v -> listener.onEditar(publicacion));
+            fotos.setOnClickListener(v -> listener.onFotos(publicacion));
             eliminar.setOnClickListener(v -> listener.onEliminar(publicacion));
         }
 
@@ -127,14 +116,11 @@ public final class ProductoAdapter extends RecyclerView.Adapter<ProductoAdapter.
                     ? ""
                     : imagenes.get(0).urlPublica(BuildConfig.SUPABASE_URL);
             if (url.isEmpty()) {
-                foto.setImageResource(android.R.drawable.ic_menu_gallery);
+                foto.setVisibility(View.GONE);
                 return;
             }
-            Glide.with(foto.getContext())
-                    .load(url)
-                    .placeholder(android.R.drawable.ic_menu_gallery)
-                    .error(android.R.drawable.ic_menu_gallery)
-                    .into(foto);
+            foto.setVisibility(View.VISIBLE);
+            Glide.with(foto.getContext()).load(url).into(foto);
         }
     }
 }

@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+    <item
+        android:id="@+id/nav_vendedor_catalogo"
+        android:icon="@drawable/ic_nav_list"
+        android:title="@string/nav_catalogo" />
+    <item
+        android:id="@+id/nav_vendedor_negocio"
+        android:icon="@drawable/ic_nav_store"
+        android:title="@string/nav_negocio" />
+    <item
+        android:id="@+id/nav_vendedor_ubicacion"
+        android:icon="@drawable/ic_nav_map"
+        android:title="@string/nav_ubicacion" />
+    <item
+        android:id="@+id/nav_vendedor_reportes"
+        android:icon="@drawable/ic_nav_report"
+        android:title="@string/nav_reportes" />
+    <item
+        android:id="@+id/nav_vendedor_perfil"
+        android:icon="@drawable/ic_nav_profile"
+        android:title="@string/nav_perfil" />
+</menu>

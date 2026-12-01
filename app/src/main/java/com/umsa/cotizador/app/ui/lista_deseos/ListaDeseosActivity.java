@@ -8,6 +8,7 @@ import androidx.lifecycle.ViewModelProvider;
 
 import com.umsa.cotizador.app.R;
 import com.umsa.cotizador.app.data.repository.ListaDeseosRepositoryFactory;
+import com.umsa.cotizador.app.ui.common.NavegacionCompradorHelper;
 import com.umsa.cotizador.app.viewmodel.ListaDeseosViewModel;
 import com.umsa.cotizador.app.viewmodel.ListaDeseosViewModelFactory;
 
@@ -19,6 +20,8 @@ public final class ListaDeseosActivity extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_lista_deseos);
+        NavegacionCompradorHelper.configurarSecundaria(
+                this, findViewById(R.id.bottomNavDeseos), R.id.nav_deseos);
         viewModel = new ViewModelProvider(this,
                 new ListaDeseosViewModelFactory(ListaDeseosRepositoryFactory.crear(this)))
                 .get(ListaDeseosViewModel.class);
