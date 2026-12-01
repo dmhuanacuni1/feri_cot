@@ -31,9 +31,9 @@ import com.umsa.cotizador.app.data.model.Negocio;
 import com.umsa.cotizador.app.data.model.Producto;
 import com.umsa.cotizador.app.data.model.Publicacion;
 import com.umsa.cotizador.app.data.model.ResultadoBusqueda;
-import com.umsa.cotizador.app.ui.MapActivity;
 import com.umsa.cotizador.app.ui.auth.AuthActivity;
 import com.umsa.cotizador.app.ui.lista_deseos.ListaDeseosActivity;
+import com.umsa.cotizador.app.ui.mapa.MapaActivity;
 import com.umsa.cotizador.app.viewmodel.BusquedaViewModel;
 import com.umsa.cotizador.app.viewmodel.ListaDeseosViewModel;
 
@@ -239,9 +239,10 @@ public final class BusquedaFragment extends Fragment
 
     @Override
     public void onVerMapa(ResultadoBusqueda resultado) {
-        Intent intent = new Intent(requireContext(), MapActivity.class);
-        intent.putExtra(MapActivity.EXTRA_ID_PRODUCTO,
-                resultado.getPublicacion().getProducto().getId());
+        Producto producto = resultado.getPublicacion().getProducto();
+        Intent intent = new Intent(requireContext(), MapaActivity.class);
+        intent.putExtra(MapaActivity.EXTRA_ID_PRODUCTO, producto.getId());
+        intent.putExtra(MapaActivity.EXTRA_NOMBRE_PRODUCTO, producto.getNombre());
         startActivity(intent);
     }
 

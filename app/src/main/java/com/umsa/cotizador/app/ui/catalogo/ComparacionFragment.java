@@ -20,7 +20,7 @@ import com.umsa.cotizador.app.R;
 import com.umsa.cotizador.app.data.model.FiltroBusqueda;
 import com.umsa.cotizador.app.data.model.ResultadoBusqueda;
 import com.umsa.cotizador.app.data.model.ResumenComparacion;
-import com.umsa.cotizador.app.ui.MapActivity;
+import com.umsa.cotizador.app.ui.mapa.MapaActivity;
 import com.umsa.cotizador.app.util.Formato;
 import com.umsa.cotizador.app.viewmodel.ComparacionViewModel;
 import com.umsa.cotizador.app.viewmodel.ListaDeseosViewModel;
@@ -151,8 +151,9 @@ public final class ComparacionFragment extends Fragment
     }
 
     private void abrirMapa(String productoId) {
-        Intent intent = new Intent(requireContext(), MapActivity.class);
-        intent.putExtra(MapActivity.EXTRA_ID_PRODUCTO, productoId);
+        Intent intent = new Intent(requireContext(), MapaActivity.class);
+        intent.putExtra(MapaActivity.EXTRA_ID_PRODUCTO, productoId);
+        intent.putExtra(MapaActivity.EXTRA_NOMBRE_PRODUCTO, nombreProducto);
         startActivity(intent);
     }
 

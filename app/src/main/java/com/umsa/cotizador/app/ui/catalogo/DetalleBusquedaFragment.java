@@ -17,7 +17,7 @@ import com.bumptech.glide.Glide;
 import com.umsa.cotizador.app.R;
 import com.umsa.cotizador.app.data.model.Producto;
 import com.umsa.cotizador.app.data.model.Publicacion;
-import com.umsa.cotizador.app.ui.MapActivity;
+import com.umsa.cotizador.app.ui.mapa.MapaActivity;
 import com.umsa.cotizador.app.util.Formato;
 
 import java.math.BigDecimal;
@@ -108,8 +108,9 @@ public final class DetalleBusquedaFragment extends Fragment {
                     .navigate(R.id.action_detalle_to_comparacion, comparacionArgs);
         });
         vista.findViewById(R.id.btnDetalleMapa).setOnClickListener(v -> {
-            Intent intent = new Intent(requireContext(), MapActivity.class);
-            intent.putExtra(MapActivity.EXTRA_ID_PRODUCTO, idProducto);
+            Intent intent = new Intent(requireContext(), MapaActivity.class);
+            intent.putExtra(MapaActivity.EXTRA_ID_PRODUCTO, idProducto);
+            intent.putExtra(MapaActivity.EXTRA_NOMBRE_PRODUCTO, nombreProducto);
             startActivity(intent);
         });
         vista.findViewById(R.id.btnDetalleDeseo).setOnClickListener(v -> {

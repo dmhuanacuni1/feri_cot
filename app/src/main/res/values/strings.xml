@@ -104,4 +104,12 @@
     <string name="deseos_notif_titulo">¿Seguimos cotizando en Uyustus?</string>
     <string name="deseos_notif_texto_limite">Alcanzaste 3 cotizaciones anónimas. Inicia sesión para guardar tu historial.</string>
     <string name="deseos_notif_texto_24h">Inicia sesión para guardar tu lista de deseos, calificar y comentar.</string>
+    <string name="mapa_titulo">Ubicación de puestos</string>
+    <string name="mapa_subtitulo">Toca un marcador para ver el precio y agregar a tu Lista de Deseos.</string>
+    <string name="mapa_vacio">No hay puestos activos con ubicación registrada para este producto.</string>
+    <string name="mapa_cerrar">Cerrar</string>
+    <string name="mapa_agregar_deseo">Agregar a Lista de Deseos</string>
+    <string name="mapa_detalle_marcador">Producto: %1$s\nPrecio: %2$s\nReferencia: %3$s</string>
+    <string name="mapa_sin_referencia">Sin referencia escrita</string>
+    <string name="mapa_puestos_encontrados">%1$d puesto(s) con %2$s</string>
 </resources>
