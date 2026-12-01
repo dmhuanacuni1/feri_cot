@@ -1,5 +1,7 @@
 plugins {
     id 'com.android.application'
+    id 'checkstyle'
+    id 'pmd'
 }
 
 def localSecrets = new Properties()
@@ -49,6 +51,8 @@ dependencies {
     implementation 'androidx.activity:activity:1.9.3'
     implementation 'androidx.lifecycle:lifecycle-livedata:2.8.7'
     implementation 'androidx.lifecycle:lifecycle-viewmodel:2.8.7'
+    implementation 'androidx.navigation:navigation-fragment:2.8.9'
+    implementation 'androidx.navigation:navigation-ui:2.8.9'
     implementation 'androidx.recyclerview:recyclerview:1.3.2'
     implementation 'androidx.work:work-runtime:2.9.1'
     implementation 'com.google.android.material:material:1.12.0'
@@ -59,5 +63,52 @@ dependencies {
 
     testImplementation 'junit:junit:4.13.2'
     testImplementation 'org.json:json:20240303'
+    testImplementation 'org.mockito:mockito-core:5.14.2'
+    testImplementation 'androidx.arch.core:core-testing:2.2.0'
     androidTestImplementation 'androidx.test.ext:junit:1.2.1'
+}
+
+// Analisis estatico: el legado se migra modulo por modulo, por eso los
+// informes no rompen el CI hasta que cada paquete quede limpio.
+checkstyle {
+    toolVersion = '10.21.2'
+    configFile = rootProject.file('config/checkstyle/checkstyle.xml')
+    ignoreFailures = true
+}
+
+pmd {
+    toolVersion = '7.7.0'
+    ruleSets = []
+    ruleSetFiles = rootProject.files('config/pmd/ruleset.xml')
+    ignoreFailures = true
+}
+
+// AGP no crea sourceSet "main", por eso las tareas de los plugins no aparecen.
+// Se declaran tareas explícitas para el código del módulo 01.
+def mod01Sources = fileTree('src/main/java') {
+    include 'com/umsa/cotizador/app/data/model/**'
+    include 'com/umsa/cotizador/app/data/remote/**'
+    include 'com/umsa/cotizador/app/data/repository/**'
+    include 'com/umsa/cotizador/app/viewmodel/UsuarioViewModel*.java'
+    include 'com/umsa/cotizador/app/ui/auth/**'
+    include 'com/umsa/cotizador/app/utils/Validaciones.java'
+}
+
+tasks.register('checkstyleMod01', Checkstyle) {
+    description = 'Checkstyle del módulo 01 (usuarios y roles).'
+    group = 'verification'
+    source = mod01Sources
+    classpath = files()
+    configFile = rootProject.file('config/checkstyle/checkstyle.xml')
+    ignoreFailures = true
+}
+
+tasks.register('pmdMod01', Pmd) {
+    description = 'PMD del módulo 01 (usuarios y roles).'
+    group = 'verification'
+    source = mod01Sources
+    classpath = files()
+    ruleSets = []
+    ruleSetFiles = rootProject.files('config/pmd/ruleset.xml')
+    ignoreFailures = true
 }
