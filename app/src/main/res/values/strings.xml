@@ -54,4 +54,25 @@
     <string name="catalogo_stock_formato">Stock: %1$d · %2$s</string>
     <string name="catalogo_error_precio_stock">Ingresa un precio y un stock numéricos válidos.</string>
     <string name="catalogo_procesando_fotos">Preparando imágenes…</string>
+    <string name="busqueda_titulo">Buscar y cotizar</string>
+    <string name="busqueda_subtitulo">Explora publicaciones activas de la Feria Uyustus sin iniciar sesión.</string>
+    <string name="busqueda_hint_producto">Buscar producto</string>
+    <string name="busqueda_hint_categoria">Categoría</string>
+    <string name="busqueda_todas_categorias">Todas las categorías</string>
+    <string name="busqueda_hint_minimo">Precio mín. (Bs)</string>
+    <string name="busqueda_hint_maximo">Precio máx. (Bs)</string>
+    <string name="busqueda_orden">Ordenar por precio</string>
+    <string name="busqueda_boton">Buscar</string>
+    <string name="busqueda_cargar_mas">Cargar más resultados</string>
+    <string name="busqueda_cargando_mas">Cargando…</string>
+    <string name="busqueda_vacio">No se encontraron publicaciones activas con esos filtros.</string>
+    <string name="busqueda_mejor_precio">MÁS BARATO</string>
+    <string name="busqueda_detalle_titulo">Detalle de publicación</string>
+    <string name="busqueda_comparar">Comparar precios</string>
+    <string name="busqueda_ver_mapa">Ver en mapa</string>
+    <string name="busqueda_lista_deseos">Lista de deseos</string>
+    <string name="busqueda_iniciar_sesion">Mi cuenta</string>
+    <string name="busqueda_error_precio_invalido">Ingresa valores numéricos válidos en el rango de precios.</string>
+    <string name="busqueda_sin_especificaciones">Sin especificaciones registradas.</string>
+    <string name="busqueda_stock_disponible">Stock disponible: %1$d</string>
 </resources>

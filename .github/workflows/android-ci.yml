@@ -42,7 +42,7 @@ jobs:
         run: chmod +x gradlew
 
       - name: Compilar, analizar y probar
-        run: ./gradlew --no-daemon assembleDebug lintDebug testDebugUnitTest :app:checkstyleMod01 :app:pmdMod01 :app:checkstyleMod02 :app:pmdMod02 :app:checkstyleMod03 :app:pmdMod03
+        run: ./gradlew --no-daemon assembleDebug lintDebug testDebugUnitTest :app:checkstyleMod01 :app:pmdMod01 :app:checkstyleMod02 :app:pmdMod02 :app:checkstyleMod03 :app:pmdMod03 :app:checkstyleMod04 :app:pmdMod04
 
       - name: Subir APK de depuración
         if: success()

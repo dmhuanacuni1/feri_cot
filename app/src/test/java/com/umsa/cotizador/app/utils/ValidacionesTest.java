@@ -35,4 +35,15 @@ public class ValidacionesTest {
         assertFalse(Validaciones.imagenValida(null));
         assertFalse(Validaciones.imagenValida(new byte[Validaciones.MAX_BYTES_IMAGEN + 1]));
     }
+
+    /** Acepta rangos opcionales válidos y rechaza negativos o mínimo mayor que máximo. */
+    @Test
+    public void rangoPreciosValidoControlaLimites() {
+        assertTrue(Validaciones.rangoPreciosValido(null, null));
+        assertTrue(Validaciones.rangoPreciosValido(new BigDecimal("10"), null));
+        assertTrue(Validaciones.rangoPreciosValido(null, new BigDecimal("200")));
+        assertTrue(Validaciones.rangoPreciosValido(new BigDecimal("50"), new BigDecimal("50")));
+        assertFalse(Validaciones.rangoPreciosValido(new BigDecimal("-1"), new BigDecimal("50")));
+        assertFalse(Validaciones.rangoPreciosValido(new BigDecimal("300"), new BigDecimal("100")));
+    }
 }

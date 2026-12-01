@@ -174,3 +174,36 @@ tasks.register('pmdMod03', Pmd) {
     ruleSetFiles = rootProject.files('config/pmd/ruleset.xml')
     ignoreFailures = false
 }
+
+// Codigo del modulo 04 (busqueda y filtros).
+def mod04Sources = fileTree('src/main/java') {
+    include 'com/umsa/cotizador/app/data/model/FiltroBusqueda.java'
+    include 'com/umsa/cotizador/app/data/model/ResultadoBusqueda.java'
+    include 'com/umsa/cotizador/app/data/remote/*Busqueda*.java'
+    include 'com/umsa/cotizador/app/data/repository/*Busqueda*.java'
+    include 'com/umsa/cotizador/app/ui/catalogo/Busqueda*.java'
+    include 'com/umsa/cotizador/app/ui/catalogo/DetalleBusquedaFragment.java'
+    include 'com/umsa/cotizador/app/ui/catalogo/ResultadoBusquedaAdapter.java'
+    include 'com/umsa/cotizador/app/viewmodel/BusquedaViewModel*.java'
+    include 'com/umsa/cotizador/app/utils/OrdenadorBusqueda.java'
+    include 'com/umsa/cotizador/app/utils/Validaciones.java'
+}
+
+tasks.register('checkstyleMod04', Checkstyle) {
+    description = 'Checkstyle del módulo 04 (búsqueda y filtros).'
+    group = 'verification'
+    source = mod04Sources
+    classpath = files()
+    configFile = rootProject.file('config/checkstyle/checkstyle.xml')
+    ignoreFailures = false
+}
+
+tasks.register('pmdMod04', Pmd) {
+    description = 'PMD del módulo 04 (búsqueda y filtros).'
+    group = 'verification'
+    source = mod04Sources
+    classpath = files()
+    ruleSets = []
+    ruleSetFiles = rootProject.files('config/pmd/ruleset.xml')
+    ignoreFailures = false
+}
