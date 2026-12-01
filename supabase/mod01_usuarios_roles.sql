@@ -65,6 +65,14 @@ returns text language sql stable security definer set search_path = public as $$
   );
 $$;
 
+create or replace function public.id_usuario_actual()
+returns uuid language sql stable security definer set search_path = public as $$
+  select u.id_usuario
+    from public.usuarios u
+   where u.auth0_sub = auth.jwt() ->> 'sub'
+   limit 1;
+$$;
+
 -- ---------------------------------------------------------------------------
 -- 4. RBAC en base: nadie puede ascender a Admin ni cambiarse el estado
 -- ---------------------------------------------------------------------------
@@ -144,6 +152,7 @@ grant select, insert, update, delete on public.usuarios to authenticated;
 grant execute on function public.auth0_sub() to anon, authenticated;
 grant execute on function public.es_admin() to anon, authenticated;
 grant execute on function public.rol_actual() to anon, authenticated;
+grant execute on function public.id_usuario_actual() to authenticated;
 
 -- Bootstrap del primer administrador (solo desde SQL Editor):
 -- update public.usuarios set id_rol = 'Administrador' where correo = 'tu@correo.com';

@@ -64,6 +64,16 @@ create index if not exists lista_deseo_items_lista_idx
 -- ---------------------------------------------------------------------------
 -- 3. Propiedad y RPC atómica (soporta asociación de sesión anónima al autenticarse)
 -- ---------------------------------------------------------------------------
+create or replace function public.id_usuario_actual()
+returns uuid language sql stable security definer set search_path = public as $$
+  select u.id_usuario
+    from public.usuarios u
+   where u.auth0_sub = auth.jwt() ->> 'sub'
+   limit 1;
+$$;
+
+grant execute on function public.id_usuario_actual() to authenticated;
+
 create or replace function public.es_dueno_lista(p_id uuid)
 returns boolean language plpgsql security definer stable set search_path = public as $$
 begin
