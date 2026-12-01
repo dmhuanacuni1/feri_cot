@@ -272,3 +272,33 @@ tasks.register('pmdMod06', Pmd) {
     ruleSetFiles = rootProject.files('config/pmd/ruleset.xml')
     ignoreFailures = false
 }
+
+// Codigo del modulo 07 (ubicacion geografica y mapa).
+def mod07Sources = fileTree('src/main/java') {
+    include 'com/umsa/cotizador/app/data/model/MarcadorPuesto.java'
+    include 'com/umsa/cotizador/app/data/remote/ResultadoBusquedaJsonParser.java'
+    include 'com/umsa/cotizador/app/data/remote/*Mapa*.java'
+    include 'com/umsa/cotizador/app/data/repository/*Mapa*.java'
+    include 'com/umsa/cotizador/app/ui/mapa/**'
+    include 'com/umsa/cotizador/app/viewmodel/MapaViewModel*.java'
+    include 'com/umsa/cotizador/app/utils/MapaBoundsCalculator.java'
+}
+
+tasks.register('checkstyleMod07', Checkstyle) {
+    description = 'Checkstyle del módulo 07 (mapa).'
+    group = 'verification'
+    source = mod07Sources
+    classpath = files()
+    configFile = rootProject.file('config/checkstyle/checkstyle.xml')
+    ignoreFailures = false
+}
+
+tasks.register('pmdMod07', Pmd) {
+    description = 'PMD del módulo 07 (mapa).'
+    group = 'verification'
+    source = mod07Sources
+    classpath = files()
+    ruleSets = []
+    ruleSetFiles = rootProject.files('config/pmd/ruleset.xml')
+    ignoreFailures = false
+}
