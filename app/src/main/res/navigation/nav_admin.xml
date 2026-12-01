@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<navigation xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/nav_admin"
+    app:startDestination="@id/adminPanelFragment">
+
+    <fragment
+        android:id="@+id/adminPanelFragment"
+        android:name="com.umsa.cotizador.app.ui.admin.AdminPanelFragment"
+        android:label="@string/admin_titulo">
+        <action
+            android:id="@+id/action_adminPanel_to_adminResumen"
+            app:destination="@id/adminResumenFragment" />
+    </fragment>
+
+    <fragment
+        android:id="@+id/adminResumenFragment"
+        android:name="com.umsa.cotizador.app.ui.admin.AdminResumenFragment"
+        android:label="@string/admin_resumen_titulo" />
+
+</navigation>

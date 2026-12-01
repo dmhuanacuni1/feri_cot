@@ -302,3 +302,59 @@ tasks.register('pmdMod07', Pmd) {
     ruleSetFiles = rootProject.files('config/pmd/ruleset.xml')
     ignoreFailures = false
 }
+
+// Codigo del modulo 08 (administracion y veracidad).
+def mod08Sources = fileTree('src/main/java') {
+    include 'com/umsa/cotizador/app/data/model/Reporte.java'
+    include 'com/umsa/cotizador/app/data/remote/ResultadoBusquedaJsonParser.java'
+    include 'com/umsa/cotizador/app/data/remote/*Admin*.java'
+    include 'com/umsa/cotizador/app/data/repository/*Admin*.java'
+    include 'com/umsa/cotizador/app/ui/admin/**'
+    include 'com/umsa/cotizador/app/viewmodel/AdminViewModel*.java'
+}
+
+tasks.register('checkstyleMod08', Checkstyle) {
+    description = 'Checkstyle del módulo 08 (administración).'
+    group = 'verification'
+    source = mod08Sources
+    classpath = files()
+    configFile = rootProject.file('config/checkstyle/checkstyle.xml')
+    ignoreFailures = false
+}
+
+tasks.register('pmdMod08', Pmd) {
+    description = 'PMD del módulo 08 (administración).'
+    group = 'verification'
+    source = mod08Sources
+    classpath = files()
+    ruleSets = []
+    ruleSetFiles = rootProject.files('config/pmd/ruleset.xml')
+    ignoreFailures = false
+}
+
+// Codigo del modulo 10 (reportes y estadisticas en PDF).
+def mod10Sources = fileTree('src/main/java') {
+    include 'com/umsa/cotizador/app/data/model/ResumenAdmin.java'
+    include 'com/umsa/cotizador/app/utils/ResumenAdminCalculator.java'
+    include 'com/umsa/cotizador/app/utils/ReporteAdminPdfGenerator.java'
+    include 'com/umsa/cotizador/app/ui/admin/AdminResumenFragment.java'
+}
+
+tasks.register('checkstyleMod10', Checkstyle) {
+    description = 'Checkstyle del módulo 10 (reportes PDF).'
+    group = 'verification'
+    source = mod10Sources
+    classpath = files()
+    configFile = rootProject.file('config/checkstyle/checkstyle.xml')
+    ignoreFailures = false
+}
+
+tasks.register('pmdMod10', Pmd) {
+    description = 'PMD del módulo 10 (reportes PDF).'
+    group = 'verification'
+    source = mod10Sources
+    classpath = files()
+    ruleSets = []
+    ruleSetFiles = rootProject.files('config/pmd/ruleset.xml')
+    ignoreFailures = false
+}
