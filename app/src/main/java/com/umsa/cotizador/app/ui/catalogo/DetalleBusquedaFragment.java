@@ -15,13 +15,18 @@ import androidx.navigation.Navigation;
 
 import com.bumptech.glide.Glide;
 import com.umsa.cotizador.app.R;
+import com.umsa.cotizador.app.data.model.Producto;
+import com.umsa.cotizador.app.data.model.Publicacion;
 import com.umsa.cotizador.app.ui.MapActivity;
 import com.umsa.cotizador.app.util.Formato;
 
 import java.math.BigDecimal;
+import java.util.Collections;
 
 /** Detalle completo de una publicación seleccionada desde la búsqueda (R18–R21). */
 public final class DetalleBusquedaFragment extends Fragment {
+    /** Argumento con el UUID de la publicación. */
+    public static final String ARG_ID_PUBLICACION = "id_publicacion";
     /** Argumento con el UUID del producto. */
     public static final String ARG_ID_PRODUCTO = "id_producto";
     /** Argumento con el nombre del producto. */
@@ -91,8 +96,10 @@ public final class DetalleBusquedaFragment extends Fragment {
         ((TextView) vista.findViewById(R.id.tvDetalleDireccion))
                 .setText(args.getString(ARG_DIRECCION, ""));
 
+        String idPublicacion = args.getString(ARG_ID_PUBLICACION, "");
         String idProducto = args.getString(ARG_ID_PRODUCTO, "");
         String nombreProducto = args.getString(ARG_PRODUCTO, "");
+        String nombreNegocio = args.getString(ARG_NEGOCIO, "");
         vista.findViewById(R.id.btnDetalleComparar).setOnClickListener(v -> {
             Bundle comparacionArgs = new Bundle();
             comparacionArgs.putString(ComparacionFragment.ARG_ID_PRODUCTO, idProducto);
@@ -104,6 +111,14 @@ public final class DetalleBusquedaFragment extends Fragment {
             Intent intent = new Intent(requireContext(), MapActivity.class);
             intent.putExtra(MapActivity.EXTRA_ID_PRODUCTO, idProducto);
             startActivity(intent);
+        });
+        vista.findViewById(R.id.btnDetalleDeseo).setOnClickListener(v -> {
+            Producto producto = new Producto(idProducto, "", cat, nombreProducto,
+                    args.getString(ARG_DESCRIPCION, ""), especs, Producto.ESTADO_ACTIVO, null);
+            Publicacion publicacion = new Publicacion(idPublicacion, "", nombreNegocio, producto,
+                    precio, args.getInt(ARG_STOCK, 0), Publicacion.ESTADO_ACTIVA, false, null,
+                    Collections.emptyList());
+            ((BusquedaActivity) requireActivity()).getListaDeseosViewModel().agregar(publicacion);
         });
     }
 

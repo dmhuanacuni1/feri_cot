@@ -23,6 +23,7 @@ import com.umsa.cotizador.app.data.model.ResumenComparacion;
 import com.umsa.cotizador.app.ui.MapActivity;
 import com.umsa.cotizador.app.util.Formato;
 import com.umsa.cotizador.app.viewmodel.ComparacionViewModel;
+import com.umsa.cotizador.app.viewmodel.ListaDeseosViewModel;
 
 import java.util.ArrayList;
 
@@ -35,6 +36,7 @@ public final class ComparacionFragment extends Fragment
     public static final String ARG_NOMBRE_PRODUCTO = "nombre_producto";
 
     private ComparacionViewModel viewModel;
+    private ListaDeseosViewModel listaDeseosViewModel;
     private ResultadoBusquedaAdapter adapter;
     private TextView titulo;
     private TextView subtitulo;
@@ -56,7 +58,9 @@ public final class ComparacionFragment extends Fragment
     @Override
     public void onViewCreated(@NonNull View vista, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(vista, savedInstanceState);
-        viewModel = ((BusquedaActivity) requireActivity()).getComparacionViewModel();
+        BusquedaActivity actividad = (BusquedaActivity) requireActivity();
+        viewModel = actividad.getComparacionViewModel();
+        listaDeseosViewModel = actividad.getListaDeseosViewModel();
         leerArgumentos();
 
         titulo = vista.findViewById(R.id.tvTituloComparacion);
@@ -165,5 +169,10 @@ public final class ComparacionFragment extends Fragment
     @Override
     public void onVerMapa(ResultadoBusqueda resultado) {
         abrirMapa(resultado.getPublicacion().getProducto().getId());
+    }
+
+    @Override
+    public void onAgregarDeseo(ResultadoBusqueda resultado) {
+        listaDeseosViewModel.agregar(resultado.getPublicacion());
     }
 }

@@ -239,3 +239,36 @@ tasks.register('pmdMod05', Pmd) {
     ruleSetFiles = rootProject.files('config/pmd/ruleset.xml')
     ignoreFailures = false
 }
+
+// Codigo del modulo 06 (lista de deseos y cotizaciones).
+def mod06Sources = fileTree('src/main/java') {
+    include 'com/umsa/cotizador/app/data/model/ItemListaDeseos.java'
+    include 'com/umsa/cotizador/app/data/model/ListaDeseos.java'
+    include 'com/umsa/cotizador/app/data/remote/*ListaDeseos*.java'
+    include 'com/umsa/cotizador/app/data/repository/*ListaDeseos*.java'
+    include 'com/umsa/cotizador/app/data/repository/*Recordatorio*.java'
+    include 'com/umsa/cotizador/app/ui/lista_deseos/**'
+    include 'com/umsa/cotizador/app/viewmodel/ListaDeseosViewModel*.java'
+    include 'com/umsa/cotizador/app/utils/CalculadoraListaDeseos.java'
+    include 'com/umsa/cotizador/app/utils/CotizacionPdfGenerator.java'
+    include 'com/umsa/cotizador/app/workers/RecordatorioWorker.java'
+}
+
+tasks.register('checkstyleMod06', Checkstyle) {
+    description = 'Checkstyle del módulo 06 (lista de deseos).'
+    group = 'verification'
+    source = mod06Sources
+    classpath = files()
+    configFile = rootProject.file('config/checkstyle/checkstyle.xml')
+    ignoreFailures = false
+}
+
+tasks.register('pmdMod06', Pmd) {
+    description = 'PMD del módulo 06 (lista de deseos).'
+    group = 'verification'
+    source = mod06Sources
+    classpath = files()
+    ruleSets = []
+    ruleSetFiles = rootProject.files('config/pmd/ruleset.xml')
+    ignoreFailures = false
+}

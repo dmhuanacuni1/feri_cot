@@ -134,6 +134,16 @@
                 android:text="@string/busqueda_ver_mapa"
                 android:textAllCaps="false"
                 android:textSize="12sp" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnDeseoResultado"
+                style="@style/Widget.MaterialComponents.Button.TextButton"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="@string/deseos_agregar_boton"
+                android:textAllCaps="false"
+                android:textSize="12sp" />
         </LinearLayout>
 
     </LinearLayout>

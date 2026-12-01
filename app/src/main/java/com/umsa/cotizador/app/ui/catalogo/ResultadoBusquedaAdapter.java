@@ -36,6 +36,9 @@ public final class ResultadoBusquedaAdapter
 
         /** Abre el mapa con los puestos que ofrecen el producto. */
         void onVerMapa(ResultadoBusqueda resultado);
+
+        /** Agrega la publicación a la Lista de Deseos. */
+        void onAgregarDeseo(ResultadoBusqueda resultado);
     }
 
     private final List<ResultadoBusqueda> resultados;
@@ -96,6 +99,7 @@ public final class ResultadoBusquedaAdapter
         private final TextView negocio;
         private final MaterialButton comparar;
         private final MaterialButton mapa;
+        private final MaterialButton deseo;
 
         ResultadoViewHolder(View vista) {
             super(vista);
@@ -109,6 +113,7 @@ public final class ResultadoBusquedaAdapter
             negocio = vista.findViewById(R.id.tvNegocioResultado);
             comparar = vista.findViewById(R.id.btnCompararResultado);
             mapa = vista.findViewById(R.id.btnMapaResultado);
+            deseo = vista.findViewById(R.id.btnDeseoResultado);
         }
 
         void bind(ResultadoBusqueda item, OnResultadoClickListener listener,
@@ -143,6 +148,7 @@ public final class ResultadoBusquedaAdapter
             itemView.setOnClickListener(v -> listener.onDetalle(item));
             comparar.setOnClickListener(v -> listener.onComparar(item));
             mapa.setOnClickListener(v -> listener.onVerMapa(item));
+            deseo.setOnClickListener(v -> listener.onAgregarDeseo(item));
         }
 
         private void cargarPortada(Publicacion publicacion) {

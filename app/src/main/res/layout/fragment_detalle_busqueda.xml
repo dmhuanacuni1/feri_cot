@@ -136,5 +136,14 @@
                 android:textAllCaps="false" />
         </LinearLayout>
 
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnDetalleDeseo"
+            style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:text="@string/deseos_agregar_boton"
+            android:textAllCaps="false" />
+
     </LinearLayout>
 </ScrollView>

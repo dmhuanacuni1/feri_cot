@@ -82,4 +82,26 @@
     <string name="comparacion_ahorro">Ahorro potencial: %1$s</string>
     <string name="comparacion_sin_ahorro">Todos los puestos ofrecen el mismo precio.</string>
     <string name="comparacion_vacio">No hay ofertas activas disponibles para comparar este producto.</string>
+    <string name="deseos_titulo">Lista de deseos</string>
+    <string name="deseos_subtitulo">Cotización estimada. No realiza pagos ni pedidos.</string>
+    <string name="deseos_vacio">Tu lista de deseos está vacía. Agrega productos desde la búsqueda.</string>
+    <string name="deseos_total_formato">Total estimado: %1$s</string>
+    <string name="deseos_exportar_pdf">Generar cotización PDF</string>
+    <string name="deseos_vaciar">Vaciar lista</string>
+    <string name="deseos_vaciar_titulo">Vaciar lista de deseos</string>
+    <string name="deseos_vaciar_mensaje">¿Deseas eliminar todos los productos guardados?</string>
+    <string name="deseos_contador_anonimo">Cotizaciones anónimas usadas: %1$d/3</string>
+    <string name="deseos_sesion_activa">Lista sincronizada con tu cuenta</string>
+    <string name="deseos_agregar_boton">+ Deseo</string>
+    <string name="deseos_agregado_ok">Agregado a tu Lista de Deseos</string>
+    <string name="deseos_subtotal_formato">Subtotal: %1$s</string>
+    <string name="deseos_pdf_guardado">PDF guardado en: %1$s</string>
+    <string name="deseos_pdf_error">No se pudo generar el PDF: %1$s</string>
+    <string name="deseos_limite_titulo">Inicia sesión para seguir cotizando</string>
+    <string name="deseos_limite_mensaje">Alcanzaste el límite de 3 cotizaciones anónimas. Inicia sesión con Auth0 para guardar tu historial y seguir cotizando.</string>
+    <string name="deseos_ir_login">Iniciar sesión</string>
+    <string name="deseos_notif_canal">Recordatorios de cotización</string>
+    <string name="deseos_notif_titulo">¿Seguimos cotizando en Uyustus?</string>
+    <string name="deseos_notif_texto_limite">Alcanzaste 3 cotizaciones anónimas. Inicia sesión para guardar tu historial.</string>
+    <string name="deseos_notif_texto_24h">Inicia sesión para guardar tu lista de deseos, calificar y comentar.</string>
 </resources>

@@ -32,9 +32,10 @@ import com.umsa.cotizador.app.data.model.Producto;
 import com.umsa.cotizador.app.data.model.Publicacion;
 import com.umsa.cotizador.app.data.model.ResultadoBusqueda;
 import com.umsa.cotizador.app.ui.MapActivity;
-import com.umsa.cotizador.app.ui.WishlistActivity;
 import com.umsa.cotizador.app.ui.auth.AuthActivity;
+import com.umsa.cotizador.app.ui.lista_deseos.ListaDeseosActivity;
 import com.umsa.cotizador.app.viewmodel.BusquedaViewModel;
+import com.umsa.cotizador.app.viewmodel.ListaDeseosViewModel;
 
 import java.math.BigDecimal;
 import java.util.ArrayList;
@@ -45,6 +46,7 @@ public final class BusquedaFragment extends Fragment
         implements ResultadoBusquedaAdapter.OnResultadoClickListener {
     private final List<Categoria> opcionesCategorias = new ArrayList<>();
     private BusquedaViewModel viewModel;
+    private ListaDeseosViewModel listaDeseosViewModel;
     private ResultadoBusquedaAdapter adapter;
     private TextInputEditText campoBuscar;
     private AutoCompleteTextView selectorCategoria;
@@ -64,7 +66,9 @@ public final class BusquedaFragment extends Fragment
     @Override
     public void onViewCreated(@NonNull View vista, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(vista, savedInstanceState);
-        viewModel = ((BusquedaActivity) requireActivity()).getViewModel();
+        BusquedaActivity actividad = (BusquedaActivity) requireActivity();
+        viewModel = actividad.getViewModel();
+        listaDeseosViewModel = actividad.getListaDeseosViewModel();
 
         campoBuscar = vista.findViewById(R.id.etBuscarProducto);
         selectorCategoria = vista.findViewById(R.id.actvFiltroCategoria);
@@ -112,7 +116,7 @@ public final class BusquedaFragment extends Fragment
     private void configurarAcciones(View vista, MaterialButton cargarMas) {
         vista.findViewById(R.id.btnEjecutarBusqueda).setOnClickListener(v -> ejecutarBusqueda());
         vista.findViewById(R.id.btnIrListaDeseos).setOnClickListener(v ->
-                startActivity(new Intent(requireContext(), WishlistActivity.class)));
+                startActivity(new Intent(requireContext(), ListaDeseosActivity.class)));
         vista.findViewById(R.id.btnCuentaBusqueda).setOnClickListener(v ->
                 startActivity(new Intent(requireContext(), AuthActivity.class)));
         cargarMas.setOnClickListener(v -> viewModel.cargarMas());
@@ -201,6 +205,7 @@ public final class BusquedaFragment extends Fragment
         Producto producto = publicacion.getProducto();
         Negocio negocio = resultado.getNegocio();
         Bundle argumentos = new Bundle();
+        argumentos.putString(DetalleBusquedaFragment.ARG_ID_PUBLICACION, publicacion.getId());
         argumentos.putString(DetalleBusquedaFragment.ARG_ID_PRODUCTO, producto.getId());
         argumentos.putString(DetalleBusquedaFragment.ARG_PRODUCTO, producto.getNombre());
         argumentos.putString(DetalleBusquedaFragment.ARG_CATEGORIA, producto.getNombreCategoria());
@@ -238,5 +243,10 @@ public final class BusquedaFragment extends Fragment
         intent.putExtra(MapActivity.EXTRA_ID_PRODUCTO,
                 resultado.getPublicacion().getProducto().getId());
         startActivity(intent);
+    }
+
+    @Override
+    public void onAgregarDeseo(ResultadoBusqueda resultado) {
+        listaDeseosViewModel.agregar(resultado.getPublicacion());
     }
 }

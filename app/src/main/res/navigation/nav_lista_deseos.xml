@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<navigation xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/nav_lista_deseos"
+    app:startDestination="@id/listaDeseosFragment">
+
+    <fragment
+        android:id="@+id/listaDeseosFragment"
+        android:name="com.umsa.cotizador.app.ui.lista_deseos.ListaDeseosFragment"
+        android:label="@string/deseos_titulo"
+        android:layout="@layout/fragment_lista_deseos" />
+
+</navigation>
