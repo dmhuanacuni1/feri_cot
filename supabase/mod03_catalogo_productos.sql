@@ -254,12 +254,28 @@ grant execute on function public.actualizar_producto_publicacion_mod03(
   uuid, uuid, uuid, text, text, jsonb, numeric, integer, text) to authenticated;
 
 -- ---------------------------------------------------------------------------
--- 8. RLS
+-- 8. RLS (se reemplazan las políticas legadas para evitar bypass por OR)
 -- ---------------------------------------------------------------------------
 alter table public.categorias enable row level security;
 alter table public.productos enable row level security;
 alter table public.imagenes_producto enable row level security;
 alter table public.publicaciones enable row level security;
+
+drop policy if exists categorias_select on public.categorias;
+drop policy if exists categorias_insert on public.categorias;
+drop policy if exists categorias_admin on public.categorias;
+drop policy if exists productos_select on public.productos;
+drop policy if exists productos_admin on public.productos;
+drop policy if exists productos_vendedor on public.productos;
+drop policy if exists productos_vendedor_update on public.productos;
+drop policy if exists productos_vendedor_delete on public.productos;
+drop policy if exists imagenes_select on public.imagenes_producto;
+drop policy if exists imagenes_vendedor on public.imagenes_producto;
+drop policy if exists imagenes_admin on public.imagenes_producto;
+drop policy if exists publicaciones_select on public.publicaciones;
+drop policy if exists publicaciones_insert on public.publicaciones;
+drop policy if exists publicaciones_update on public.publicaciones;
+drop policy if exists publicaciones_delete on public.publicaciones;
 
 drop policy if exists categorias_select_mod03 on public.categorias;
 create policy categorias_select_mod03 on public.categorias

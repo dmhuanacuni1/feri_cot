@@ -52,8 +52,10 @@ public final class MisNegociosFragment extends Fragment implements NegocioAdapte
         FloatingActionButton boton = vista.findViewById(R.id.fabNuevoNegocio);
         boolean gestiona = viewModel.puedeGestionar();
         boton.setVisibility(gestiona ? View.VISIBLE : View.GONE);
-        boton.setOnClickListener(v -> Navigation.findNavController(vista)
-                .navigate(R.id.action_mis_negocios_to_form));
+        boton.setOnClickListener(v -> {
+            viewModel.limpiarGuardado();
+            Navigation.findNavController(vista).navigate(R.id.action_mis_negocios_to_form);
+        });
     }
 
     @Override
@@ -67,6 +69,7 @@ public final class MisNegociosFragment extends Fragment implements NegocioAdapte
 
     @Override
     public void onEditar(Negocio negocio) {
+        viewModel.limpiarGuardado();
         Bundle argumentos = new Bundle();
         argumentos.putString(NegocioFormFragment.ARG_ID, negocio.getId());
         argumentos.putString(NegocioFormFragment.ARG_NOMBRE, negocio.getNombre());

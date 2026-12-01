@@ -104,6 +104,7 @@ public final class NegocioFormFragment extends Fragment {
 
         viewModel.getGuardado().observe(getViewLifecycleOwner(), negocio -> {
             if (negocio != null) {
+                viewModel.limpiarGuardado();
                 Navigation.findNavController(vista).popBackStack();
             }
         });

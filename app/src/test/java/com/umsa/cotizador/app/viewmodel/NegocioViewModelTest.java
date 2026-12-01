@@ -3,6 +3,7 @@ package com.umsa.cotizador.app.viewmodel;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.doAnswer;
@@ -101,6 +102,8 @@ public class NegocioViewModelTest {
 
         verify(repositorio).actualizar(any(), any());
         assertEquals(NEGOCIO, viewModel.getGuardado().getValue());
+        viewModel.limpiarGuardado();
+        assertNull(viewModel.getGuardado().getValue());
     }
 
     /** Los errores del repositorio llegan al LiveData de error. */

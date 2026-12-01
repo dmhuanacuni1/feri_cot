@@ -18,12 +18,13 @@ update public.negocios
  where direccion is null and referencia is not null;
 
 -- Estados del enunciado: Activo / Suspendido / En revisión.
--- Se mantienen los valores legados mientras se migran las pantallas anteriores.
+-- Se elimina primero la restricción legada antes de migrar filas existentes.
+alter table public.negocios drop constraint if exists negocios_estado_check;
+
 update public.negocios set estado = 'Activo'      where estado = 'APROBADO';
 update public.negocios set estado = 'En revisión' where estado = 'PENDIENTE';
 update public.negocios set estado = 'Suspendido'  where estado in ('RECHAZADO', 'SUSPENDIDO');
 
-alter table public.negocios drop constraint if exists negocios_estado_check;
 alter table public.negocios add constraint negocios_estado_check
   check (estado in ('Activo', 'Suspendido', 'En revisión',
                     'APROBADO', 'PENDIENTE', 'RECHAZADO', 'SUSPENDIDO'));
@@ -64,6 +65,13 @@ begin
     return new;
   end if;
 
+  if tg_op = 'INSERT' then
+    if not public.es_admin() then
+      new.estado := 'En revisión';
+    end if;
+    return new;
+  end if;
+
   if new.id_usuario is distinct from old.id_usuario and not public.es_admin() then
     raise exception 'Solo un administrador puede cambiar el propietario del negocio';
   end if;
@@ -76,15 +84,21 @@ begin
 end;
 $$;
 
+drop trigger if exists trg_proteger_estado_negocio on public.negocios;
 drop trigger if exists negocios_proteger_campos on public.negocios;
 create trigger negocios_proteger_campos
-  before update on public.negocios
+  before insert or update on public.negocios
   for each row execute function public.negocios_proteger_campos();
 
 -- ---------------------------------------------------------------------------
--- 5. RLS
+-- 5. RLS (se reemplazan las políticas legadas permisivas para aplicar RBAC)
 -- ---------------------------------------------------------------------------
 alter table public.negocios enable row level security;
+
+drop policy if exists negocios_select on public.negocios;
+drop policy if exists negocios_insert on public.negocios;
+drop policy if exists negocios_update on public.negocios;
+drop policy if exists negocios_delete on public.negocios;
 
 drop policy if exists negocios_select_mod02 on public.negocios;
 create policy negocios_select_mod02 on public.negocios

@@ -108,6 +108,11 @@ public final class NegocioViewModel extends ViewModel {
         });
     }
 
+    /** Reinicia el evento de guardado tras navegar de regreso al listado. */
+    public void limpiarGuardado() {
+        guardado.setValue(null);
+    }
+
     /** true cuando el rol de la sesión permite registrar negocios. */
     public boolean puedeGestionar() {
         return repositorio.puedeGestionar();

@@ -76,6 +76,16 @@ begin
     return new;
   end if;
 
+  if tg_op = 'INSERT' then
+    if not public.es_admin() then
+      if new.id_rol is null or new.id_rol not in ('Comprador', 'Vendedor') then
+        new.id_rol := 'Comprador';
+      end if;
+      new.estado := 'Activo';
+    end if;
+    return new;
+  end if;
+
   if new.id_rol is distinct from old.id_rol and not public.es_admin() then
     raise exception 'Solo un administrador puede cambiar el rol de un usuario';
   end if;
@@ -88,9 +98,10 @@ begin
 end;
 $$;
 
+drop trigger if exists trg_proteger_rol_usuario on public.usuarios;
 drop trigger if exists usuarios_proteger_rol on public.usuarios;
 create trigger usuarios_proteger_rol
-  before update on public.usuarios
+  before insert or update on public.usuarios
   for each row execute function public.usuarios_proteger_rol();
 
 -- ---------------------------------------------------------------------------
