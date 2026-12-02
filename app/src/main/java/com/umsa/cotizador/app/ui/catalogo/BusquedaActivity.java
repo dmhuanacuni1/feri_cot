@@ -2,17 +2,25 @@ package com.umsa.cotizador.app.ui.catalogo;
 
 import android.content.Intent;
 import android.os.Bundle;
+import android.view.View;
 import android.widget.Toast;
 
 import androidx.annotation.IdRes;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.navigation.NavController;
+import androidx.navigation.Navigation;
 import androidx.navigation.fragment.NavHostFragment;
 
 import com.google.android.material.bottomnavigation.BottomNavigationView;
+import com.umsa.cotizador.app.BuildConfig;
 import com.umsa.cotizador.app.R;
 import com.umsa.cotizador.app.data.SesionManager;
+import com.umsa.cotizador.app.data.model.ImagenProducto;
+import com.umsa.cotizador.app.data.model.Negocio;
+import com.umsa.cotizador.app.data.model.Producto;
+import com.umsa.cotizador.app.data.model.Publicacion;
+import com.umsa.cotizador.app.data.model.ResultadoBusqueda;
 import com.umsa.cotizador.app.data.model.Rol;
 import com.umsa.cotizador.app.data.repository.BusquedaRepositoryFactory;
 import com.umsa.cotizador.app.data.repository.ComparacionRepositoryFactory;
@@ -21,6 +29,7 @@ import com.umsa.cotizador.app.data.repository.ResenasRepositoryFactory;
 import com.umsa.cotizador.app.data.repository.UsuarioRepositoryFactory;
 import com.umsa.cotizador.app.ui.admin.AdministracionActivity;
 import com.umsa.cotizador.app.ui.common.NavegacionCompradorHelper;
+import com.umsa.cotizador.app.ui.mapa.MapaActivity;
 import com.umsa.cotizador.app.viewmodel.BusquedaViewModel;
 import com.umsa.cotizador.app.viewmodel.BusquedaViewModelFactory;
 import com.umsa.cotizador.app.viewmodel.ComparacionViewModel;
@@ -205,5 +214,51 @@ public final class BusquedaActivity extends AppCompatActivity {
         } else if (DESTINO_INICIO.equals(intent.getStringExtra(EXTRA_DESTINO))) {
             navegarTab(R.id.inicioFragment);
         }
+    }
+
+    /** Navega al detalle de una publicación reutilizando los extras compartidos del comprador. */
+    public void abrirDetalleProducto(View vista, @IdRes int accionId, ResultadoBusqueda resultado) {
+        Publicacion publicacion = resultado.getPublicacion();
+        Producto producto = publicacion.getProducto();
+        Negocio negocio = resultado.getNegocio();
+        Bundle argumentos = new Bundle();
+        argumentos.putString(DetalleBusquedaFragment.ARG_ID_PUBLICACION, publicacion.getId());
+        argumentos.putString(DetalleBusquedaFragment.ARG_ID_PRODUCTO, producto.getId());
+        argumentos.putString(DetalleBusquedaFragment.ARG_PRODUCTO, producto.getNombre());
+        argumentos.putString(DetalleBusquedaFragment.ARG_CATEGORIA, producto.getNombreCategoria());
+        argumentos.putString(DetalleBusquedaFragment.ARG_DESCRIPCION, producto.getDescripcion());
+        argumentos.putString(DetalleBusquedaFragment.ARG_ESPECIFICACIONES,
+                producto.getEspecificaciones());
+        argumentos.putString(DetalleBusquedaFragment.ARG_PRECIO,
+                resultado.getPrecio().toPlainString());
+        argumentos.putInt(DetalleBusquedaFragment.ARG_STOCK, publicacion.getStock());
+        argumentos.putBoolean(DetalleBusquedaFragment.ARG_MAS_BARATA, resultado.isMasBarata());
+        argumentos.putString(DetalleBusquedaFragment.ARG_ID_NEGOCIO, negocio.getId());
+        argumentos.putString(DetalleBusquedaFragment.ARG_NEGOCIO, negocio.getNombre());
+        argumentos.putString(DetalleBusquedaFragment.ARG_DIRECCION, negocio.getDireccion());
+        java.util.List<ImagenProducto> imagenes = publicacion.getImagenes();
+        if (!imagenes.isEmpty()) {
+            argumentos.putString(DetalleBusquedaFragment.ARG_IMAGEN_URL,
+                    imagenes.get(0).urlPublica(BuildConfig.SUPABASE_URL));
+        }
+        Navigation.findNavController(vista).navigate(accionId, argumentos);
+    }
+
+    /** Navega a la pantalla comparativa para el producto seleccionado. */
+    public void abrirComparacionProducto(View vista, @IdRes int accionId, ResultadoBusqueda resultado) {
+        Producto producto = resultado.getPublicacion().getProducto();
+        Bundle argumentos = new Bundle();
+        argumentos.putString(ComparacionFragment.ARG_ID_PRODUCTO, producto.getId());
+        argumentos.putString(ComparacionFragment.ARG_NOMBRE_PRODUCTO, producto.getNombre());
+        Navigation.findNavController(vista).navigate(accionId, argumentos);
+    }
+
+    /** Abre el mapa con los puestos que venden el producto seleccionado. */
+    public void abrirMapaProducto(ResultadoBusqueda resultado) {
+        Producto producto = resultado.getPublicacion().getProducto();
+        Intent intent = new Intent(this, MapaActivity.class);
+        intent.putExtra(MapaActivity.EXTRA_ID_PRODUCTO, producto.getId());
+        intent.putExtra(MapaActivity.EXTRA_NOMBRE_PRODUCTO, producto.getNombre());
+        startActivity(intent);
     }
 }

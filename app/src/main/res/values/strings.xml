@@ -257,8 +257,6 @@
     <string name="negocios_guardado_ok">Negocio guardado correctamente.</string>
     <string name="negocios_mapa_buscando_direccion">Obteniendo dirección del sector…</string>
     <string name="negocios_mapa_direccion_prefijo">Sector detectado: %1$s</string>
-    <string name="negocios_mapa_buscando_direccion">Obteniendo dirección del sector…</string>
-    <string name="negocios_mapa_direccion_prefijo">Sector detectado: %1$s</string>
     <string name="inicio_productos_titulo">Productos de la feria</string>
     <string name="inicio_productos_vacio">Aún no hay productos disponibles en Supabase.</string>
     <string name="auth_ingresar_comprador">Soy comprador · Iniciar sesión</string>

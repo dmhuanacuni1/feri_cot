@@ -8,6 +8,7 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.view.inputmethod.EditorInfo;
 import android.widget.EditText;
+import android.widget.ProgressBar;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -16,12 +17,16 @@ import androidx.annotation.Nullable;
 import androidx.core.content.ContextCompat;
 import androidx.fragment.app.Fragment;
 import androidx.navigation.Navigation;
+import androidx.recyclerview.widget.LinearLayoutManager;
+import androidx.recyclerview.widget.RecyclerView;
 
 import com.google.android.material.button.MaterialButton;
 import com.google.android.material.chip.Chip;
 import com.google.android.material.chip.ChipGroup;
 import com.umsa.cotizador.app.R;
 import com.umsa.cotizador.app.data.model.Categoria;
+import com.umsa.cotizador.app.data.model.FiltroBusqueda;
+import com.umsa.cotizador.app.data.model.ResultadoBusqueda;
 import com.umsa.cotizador.app.data.model.Rol;
 import com.umsa.cotizador.app.data.model.Usuario;
 import com.umsa.cotizador.app.ui.admin.AdministracionActivity;
@@ -30,13 +35,15 @@ import com.umsa.cotizador.app.viewmodel.BusquedaViewModel;
 import com.umsa.cotizador.app.viewmodel.ListaDeseosViewModel;
 import com.umsa.cotizador.app.viewmodel.UsuarioViewModel;
 
+import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Portada principal de Uyustus Cotizador basada en el mockup de Inicio:
- * acceso libre, categorías rápidas, estado de sesión Auth0 y acceso directo por rol.
+ * Portada principal de Uyustus Cotizador: acceso libre, categorías rápidas,
+ * productos en vivo desde Supabase, estado de sesión Auth0 y acceso por rol.
  */
-public final class InicioFragment extends Fragment {
+public final class InicioFragment extends Fragment
+        implements ResultadoBusquedaAdapter.OnResultadoClickListener {
     private BusquedaViewModel busquedaViewModel;
     private ListaDeseosViewModel deseosViewModel;
     private UsuarioViewModel usuarioViewModel;
@@ -47,6 +54,9 @@ public final class InicioFragment extends Fragment {
     private MaterialButton btnSesionAccion;
     private ChipGroup grupoCategorias;
     private View contenedorRoles;
+    private ProgressBar progresoProductos;
+    private TextView tvSinProductos;
+    private ResultadoBusquedaAdapter adapterProductos;
     private String navegacionPendiente;
 
     @Nullable
@@ -71,6 +81,12 @@ public final class InicioFragment extends Fragment {
         btnSesionAccion = vista.findViewById(R.id.btnInicioSesionAccion);
         grupoCategorias = vista.findViewById(R.id.cgInicioCategorias);
         contenedorRoles = vista.findViewById(R.id.contenedorRolesInicio);
+        progresoProductos = vista.findViewById(R.id.pbInicioProductos);
+        tvSinProductos = vista.findViewById(R.id.tvInicioSinProductos);
+        RecyclerView rvProductos = vista.findViewById(R.id.rvInicioProductos);
+        rvProductos.setLayoutManager(new LinearLayoutManager(requireContext()));
+        adapterProductos = new ResultadoBusquedaAdapter(new ArrayList<>(), this);
+        rvProductos.setAdapter(adapterProductos);
 
         vista.findViewById(R.id.btnInicioExplorar).setOnClickListener(v -> irABusqueda(""));
         campoBuscar.setOnEditorActionListener((v, actionId, event) -> {
@@ -87,6 +103,18 @@ public final class InicioFragment extends Fragment {
 
         busquedaViewModel.getCategorias().observe(getViewLifecycleOwner(),
                 datos -> poblarCategorias(datos));
+        busquedaViewModel.getCargando().observe(getViewLifecycleOwner(), activo -> {
+            boolean cargando = Boolean.TRUE.equals(activo);
+            progresoProductos.setVisibility(cargando ? View.VISIBLE : View.GONE);
+            tvSinProductos.setVisibility(
+                    !cargando && adapterProductos.getItemCount() == 0 ? View.VISIBLE : View.GONE);
+        });
+        busquedaViewModel.getResultados().observe(getViewLifecycleOwner(), datos -> {
+            adapterProductos.submit(datos);
+            boolean cargando = Boolean.TRUE.equals(busquedaViewModel.getCargando().getValue());
+            tvSinProductos.setVisibility(
+                    !cargando && adapterProductos.getItemCount() == 0 ? View.VISIBLE : View.GONE);
+        });
         usuarioViewModel.getUsuario().observe(getViewLifecycleOwner(), u -> {
             actualizarEstadoSesion(u);
             if (u != null && Rol.VENDEDOR.equals(navegacionPendiente)
@@ -97,6 +125,7 @@ public final class InicioFragment extends Fragment {
         });
 
         busquedaViewModel.cargarCategorias();
+        cargarCatalogoInicial();
         actualizarEstadoSesion(usuarioViewModel.getUsuario().getValue());
         actualizarTarjetaAccesoLibre();
     }
@@ -104,6 +133,10 @@ public final class InicioFragment extends Fragment {
     @Override
     public void onResume() {
         super.onResume();
+        if (busquedaViewModel != null) {
+            busquedaViewModel.cargarCategorias();
+            cargarCatalogoInicial();
+        }
         if (usuarioViewModel != null) {
             if (usuarioViewModel.haySesion()) {
                 usuarioViewModel.restaurarSesion();
@@ -112,6 +145,10 @@ public final class InicioFragment extends Fragment {
             }
             actualizarTarjetaAccesoLibre();
         }
+    }
+
+    private void cargarCatalogoInicial() {
+        busquedaViewModel.buscar("", null, null, null, FiltroBusqueda.ORDEN_PRECIO_ASC);
     }
 
     private void irABusqueda(String idCategoria) {
@@ -217,5 +254,27 @@ public final class InicioFragment extends Fragment {
             return;
         }
         Toast.makeText(requireContext(), R.string.inicio_requiere_admin, Toast.LENGTH_LONG).show();
+    }
+
+    @Override
+    public void onDetalle(ResultadoBusqueda resultado) {
+        ((BusquedaActivity) requireActivity()).abrirDetalleProducto(
+                requireView(), R.id.action_inicio_to_detalle, resultado);
+    }
+
+    @Override
+    public void onComparar(ResultadoBusqueda resultado) {
+        ((BusquedaActivity) requireActivity()).abrirComparacionProducto(
+                requireView(), R.id.action_inicio_to_comparacion, resultado);
+    }
+
+    @Override
+    public void onVerMapa(ResultadoBusqueda resultado) {
+        ((BusquedaActivity) requireActivity()).abrirMapaProducto(resultado);
+    }
+
+    @Override
+    public void onAgregarDeseo(ResultadoBusqueda resultado) {
+        deseosViewModel.agregar(resultado.getPublicacion());
     }
 }

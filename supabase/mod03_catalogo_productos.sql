@@ -335,7 +335,7 @@ create policy publicaciones_select_mod03 on public.publicaciones
       and exists (
         select 1 from public.negocios n
          where n.id_negocio = publicaciones.id_negocio
-           and n.estado in ('Activo', 'APROBADO')
+           and n.estado in ('Activo', 'APROBADO', 'En revisión')
       )
     )
     or public.es_dueno_negocio(id_negocio)

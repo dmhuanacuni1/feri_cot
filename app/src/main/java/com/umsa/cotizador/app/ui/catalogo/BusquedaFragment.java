@@ -1,6 +1,5 @@
 package com.umsa.cotizador.app.ui.catalogo;
 
-import android.content.Intent;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -16,22 +15,15 @@ import android.widget.Toast;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
-import androidx.navigation.Navigation;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.google.android.material.button.MaterialButton;
 import com.google.android.material.chip.Chip;
-import com.umsa.cotizador.app.BuildConfig;
 import com.umsa.cotizador.app.R;
 import com.umsa.cotizador.app.data.model.Categoria;
 import com.umsa.cotizador.app.data.model.FiltroBusqueda;
-import com.umsa.cotizador.app.data.model.ImagenProducto;
-import com.umsa.cotizador.app.data.model.Negocio;
-import com.umsa.cotizador.app.data.model.Producto;
-import com.umsa.cotizador.app.data.model.Publicacion;
 import com.umsa.cotizador.app.data.model.ResultadoBusqueda;
-import com.umsa.cotizador.app.ui.mapa.MapaActivity;
 import com.umsa.cotizador.app.viewmodel.BusquedaViewModel;
 import com.umsa.cotizador.app.viewmodel.ListaDeseosViewModel;
 
@@ -116,6 +108,14 @@ public final class BusquedaFragment extends Fragment
 
         viewModel.cargarCategorias();
         ejecutarBusqueda();
+    }
+
+    @Override
+    public void onResume() {
+        super.onResume();
+        if (viewModel != null) {
+            ejecutarBusqueda();
+        }
     }
 
     private void leerArgumentosIniciales() {
@@ -240,50 +240,19 @@ public final class BusquedaFragment extends Fragment
 
     @Override
     public void onDetalle(ResultadoBusqueda resultado) {
-        Publicacion publicacion = resultado.getPublicacion();
-        Producto producto = publicacion.getProducto();
-        Negocio negocio = resultado.getNegocio();
-        Bundle argumentos = new Bundle();
-        argumentos.putString(DetalleBusquedaFragment.ARG_ID_PUBLICACION, publicacion.getId());
-        argumentos.putString(DetalleBusquedaFragment.ARG_ID_PRODUCTO, producto.getId());
-        argumentos.putString(DetalleBusquedaFragment.ARG_PRODUCTO, producto.getNombre());
-        argumentos.putString(DetalleBusquedaFragment.ARG_CATEGORIA, producto.getNombreCategoria());
-        argumentos.putString(DetalleBusquedaFragment.ARG_DESCRIPCION, producto.getDescripcion());
-        argumentos.putString(DetalleBusquedaFragment.ARG_ESPECIFICACIONES,
-                producto.getEspecificaciones());
-        argumentos.putString(DetalleBusquedaFragment.ARG_PRECIO,
-                resultado.getPrecio().toPlainString());
-        argumentos.putInt(DetalleBusquedaFragment.ARG_STOCK, publicacion.getStock());
-        argumentos.putBoolean(DetalleBusquedaFragment.ARG_MAS_BARATA, resultado.isMasBarata());
-        argumentos.putString(DetalleBusquedaFragment.ARG_ID_NEGOCIO, negocio.getId());
-        argumentos.putString(DetalleBusquedaFragment.ARG_NEGOCIO, negocio.getNombre());
-        argumentos.putString(DetalleBusquedaFragment.ARG_DIRECCION, negocio.getDireccion());
-        List<ImagenProducto> imagenes = publicacion.getImagenes();
-        if (!imagenes.isEmpty()) {
-            argumentos.putString(DetalleBusquedaFragment.ARG_IMAGEN_URL,
-                    imagenes.get(0).urlPublica(BuildConfig.SUPABASE_URL));
-        }
-        Navigation.findNavController(requireView())
-                .navigate(R.id.action_busqueda_to_detalle, argumentos);
+        ((BusquedaActivity) requireActivity()).abrirDetalleProducto(
+                requireView(), R.id.action_busqueda_to_detalle, resultado);
     }
 
     @Override
     public void onComparar(ResultadoBusqueda resultado) {
-        Producto producto = resultado.getPublicacion().getProducto();
-        Bundle argumentos = new Bundle();
-        argumentos.putString(ComparacionFragment.ARG_ID_PRODUCTO, producto.getId());
-        argumentos.putString(ComparacionFragment.ARG_NOMBRE_PRODUCTO, producto.getNombre());
-        Navigation.findNavController(requireView())
-                .navigate(R.id.action_busqueda_to_comparacion, argumentos);
+        ((BusquedaActivity) requireActivity()).abrirComparacionProducto(
+                requireView(), R.id.action_busqueda_to_comparacion, resultado);
     }
 
     @Override
     public void onVerMapa(ResultadoBusqueda resultado) {
-        Producto producto = resultado.getPublicacion().getProducto();
-        Intent intent = new Intent(requireContext(), MapaActivity.class);
-        intent.putExtra(MapaActivity.EXTRA_ID_PRODUCTO, producto.getId());
-        intent.putExtra(MapaActivity.EXTRA_NOMBRE_PRODUCTO, producto.getNombre());
-        startActivity(intent);
+        ((BusquedaActivity) requireActivity()).abrirMapaProducto(resultado);
     }
 
     @Override

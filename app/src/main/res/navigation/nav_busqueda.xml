@@ -12,6 +12,12 @@
         <action
             android:id="@+id/action_inicio_to_busqueda"
             app:destination="@id/busquedaFragment" />
+        <action
+            android:id="@+id/action_inicio_to_detalle"
+            app:destination="@id/detalleBusquedaFragment" />
+        <action
+            android:id="@+id/action_inicio_to_comparacion"
+            app:destination="@id/comparacionFragment" />
     </fragment>
 
     <fragment
