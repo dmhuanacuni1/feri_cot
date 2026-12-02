@@ -51,6 +51,10 @@ public final class ParserPublicacion {
             }
         }
 
+        String direccion = negocio.optString("direccion", "").trim();
+        if (direccion.isEmpty()) {
+            direccion = negocio.optString("referencia", "").trim();
+        }
         Publicacion publicacion = new Publicacion(
                 fila.optString("id_publicacion"),
                 producto.optString("id_producto", fila.optString("id_producto")),
@@ -62,7 +66,7 @@ public final class ParserPublicacion {
                 negocio.optString("descripcion", ""),
                 negocio.optDouble("latitud", 0),
                 negocio.optDouble("longitud", 0),
-                negocio.optString("referencia", ""),
+                direccion,
                 fila.optDouble("precio", 0),
                 fila.optInt("stock", 0));
         publicacion.setVerificado(fila.optBoolean("verificado", false));

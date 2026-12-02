@@ -56,6 +56,7 @@ public final class SellerActivity extends AppCompatActivity {
     private double latPendiente = UYUSTUS_LAT;
     private double lngPendiente = UYUSTUS_LNG;
     private TextView textoCoordenadas;
+    private EditText etReferenciaNegocio;
     private Button botonFotos;
 
     private final List<Uri> fotosPendientes = new ArrayList<>();
@@ -78,6 +79,10 @@ public final class SellerActivity extends AppCompatActivity {
                         LocationPickerActivity.EXTRA_LATITUD, latPendiente);
                 lngPendiente = resultado.getData().getDoubleExtra(
                         LocationPickerActivity.EXTRA_LONGITUD, lngPendiente);
+                String direccion = resultado.getData().getStringExtra(LocationPickerActivity.EXTRA_DIRECCION);
+                if (direccion != null && !direccion.trim().isEmpty() && etReferenciaNegocio != null) {
+                    etReferenciaNegocio.setText(direccion.trim());
+                }
                 mostrarCoordenadas();
             });
 
@@ -185,6 +190,7 @@ public final class SellerActivity extends AppCompatActivity {
         EditText descripcion = campo("Descripción breve", InputType.TYPE_CLASS_TEXT);
         if (actual != null) descripcion.setText(actual.getDescripcion());
         EditText referencia = campo("Referencia (pasillo, feria, calle)", InputType.TYPE_CLASS_TEXT);
+        etReferenciaNegocio = referencia;
         if (actual != null) referencia.setText(actual.getReferencia());
 
         TextView etiqueta = text("Ubicación del puesto", 13, INK, true);

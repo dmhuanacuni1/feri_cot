@@ -43,17 +43,6 @@ public final class NegocioFormFragment extends Fragment {
     /** Argumento con la longitud en texto. */
     public static final String ARG_LONGITUD = "longitud";
 
-    private final ActivityResultLauncher<Intent> selectorUbicacion =
-            registerForActivityResult(new ActivityResultContracts.StartActivityForResult(), resultado -> {
-                if (resultado.getResultCode() == Activity.RESULT_OK && resultado.getData() != null) {
-                    latitud = BigDecimal.valueOf(resultado.getData()
-                            .getDoubleExtra(LocationPickerActivity.EXTRA_LATITUD, 0));
-                    longitud = BigDecimal.valueOf(resultado.getData()
-                            .getDoubleExtra(LocationPickerActivity.EXTRA_LONGITUD, 0));
-                    mostrarCoordenadas();
-                }
-            });
-
     private NegocioViewModel viewModel;
     private TextInputEditText campoNombre;
     private TextInputEditText campoDescripcion;
@@ -62,6 +51,23 @@ public final class NegocioFormFragment extends Fragment {
     private String idNegocio = "";
     private BigDecimal latitud = BigDecimal.ZERO;
     private BigDecimal longitud = BigDecimal.ZERO;
+
+    private final ActivityResultLauncher<Intent> selectorUbicacion =
+            registerForActivityResult(new ActivityResultContracts.StartActivityForResult(), resultado -> {
+                if (resultado.getResultCode() == Activity.RESULT_OK && resultado.getData() != null) {
+                    latitud = BigDecimal.valueOf(resultado.getData()
+                            .getDoubleExtra(LocationPickerActivity.EXTRA_LATITUD, 0));
+                    longitud = BigDecimal.valueOf(resultado.getData()
+                            .getDoubleExtra(LocationPickerActivity.EXTRA_LONGITUD, 0));
+                    String direccionMapa = resultado.getData()
+                            .getStringExtra(LocationPickerActivity.EXTRA_DIRECCION);
+                    if (direccionMapa != null && !direccionMapa.trim().isEmpty()
+                            && campoDireccion != null) {
+                        campoDireccion.setText(direccionMapa.trim());
+                    }
+                    mostrarCoordenadas();
+                }
+            });
 
     @Nullable
     @Override

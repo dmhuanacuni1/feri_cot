@@ -55,8 +55,8 @@ public final class RepositorioSupabase implements RepositorioCatalogo {
             return;
         }
         HttpUrl.Builder url = baseQuery()
-                .addQueryParameter("estado", "eq.ACTIVO")
-                .addQueryParameter("negocios.estado", "eq.APROBADO")
+                .addQueryParameter("estado", "in.(ACTIVO,Activa)")
+                .addQueryParameter("negocios.estado", "in.(APROBADO,Activo)")
                 .addQueryParameter("stock", "gt.0")
                 .addQueryParameter("precio", "gte." + numero(minimo))
                 .addQueryParameter("order", "precio."
@@ -85,8 +85,8 @@ public final class RepositorioSupabase implements RepositorioCatalogo {
         }
         HttpUrl url = baseQuery()
                 .addQueryParameter("id_producto", "eq." + idProducto)
-                .addQueryParameter("estado", "eq.ACTIVO")
-                .addQueryParameter("negocios.estado", "eq.APROBADO")
+                .addQueryParameter("estado", "in.(ACTIVO,Activa)")
+                .addQueryParameter("negocios.estado", "in.(APROBADO,Activo)")
                 .addQueryParameter("stock", "gt.0")
                 .addQueryParameter("order", "precio.asc")
                 .addQueryParameter("limit", "100")

@@ -107,7 +107,7 @@ drop policy if exists negocios_select_mod02 on public.negocios;
 create policy negocios_select_mod02 on public.negocios
   for select to anon, authenticated
   using (
-    estado in ('Activo', 'APROBADO')
+    estado in ('Activo', 'APROBADO', 'En revisión')
     or public.es_dueno_negocio(id_negocio)
     or public.es_admin()
   );
@@ -254,3 +254,16 @@ grant insert, update, delete on public.negocios to authenticated;
 
 -- Verificación rápida (SQL Editor):
 -- select id_negocio, nombre, direccion, estado, latitud, longitud from public.negocios;
+
+-- ---------------------------------------------------------------------------
+-- 6. Compatibilidad: publicaciones visibles cuando el negocio está Activo/APROBADO
+-- ---------------------------------------------------------------------------
+drop policy if exists publicaciones_select on public.publicaciones;
+create policy publicaciones_select on public.publicaciones for select
+  using (
+    (estado in ('ACTIVO', 'Activa') and exists (
+      select 1 from public.negocios n
+      where n.id_negocio = id_negocio
+        and n.estado in ('APROBADO', 'Activo')
+    )) or public.es_dueno_negocio(id_negocio) or public.es_admin()
+  );

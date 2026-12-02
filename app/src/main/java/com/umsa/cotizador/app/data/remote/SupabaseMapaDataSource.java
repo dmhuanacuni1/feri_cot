@@ -39,9 +39,9 @@ public final class SupabaseMapaDataSource implements MapaDataSource {
         HttpUrl.Builder url = cliente.restUrl("publicaciones", null).newBuilder()
                 .addQueryParameter("select", ResultadoBusquedaJsonParser.SELECT_PUBLICACION)
                 .addQueryParameter("estado", "in.(Activa,ACTIVO)")
-                .addQueryParameter("negocios.estado", "in.(Activo,APROBADO)")
+                .addQueryParameter("negocios.estado", "in.(Activo,APROBADO,En revisión)")
                 .addQueryParameter("productos.estado", "in.(Activo,ACTIVO)")
-                .addQueryParameter("stock", "gt.0")
+                .addQueryParameter("stock", "gte.0")
                 .addQueryParameter("order", "precio.asc")
                 .addQueryParameter("limit", "100");
 

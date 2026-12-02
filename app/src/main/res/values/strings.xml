@@ -21,7 +21,7 @@
     <string name="negocios_form_titulo">Datos del puesto</string>
     <string name="negocios_nombre">Nombre del negocio</string>
     <string name="negocios_descripcion">Descripción</string>
-    <string name="negocios_direccion">Calle, pasillo y puesto</string>
+    <string name="negocios_direccion">Dirección o sector (se completa desde el mapa)</string>
     <string name="negocios_ubicacion">Ubicación en el mapa</string>
     <string name="negocios_elegir_mapa">Elegir en el mapa</string>
     <string name="negocios_guardar">Guardar negocio</string>
@@ -255,6 +255,12 @@
     <string name="negocios_vacio">Registra primero tu negocio para gestionar su catálogo.</string>
     <string name="negocios_lista_vacia">Aún no registraste tu puesto en la Feria Uyustus. Toca + para registrarlo.</string>
     <string name="negocios_guardado_ok">Negocio guardado correctamente.</string>
+    <string name="negocios_mapa_buscando_direccion">Obteniendo dirección del sector…</string>
+    <string name="negocios_mapa_direccion_prefijo">Sector detectado: %1$s</string>
+    <string name="negocios_mapa_buscando_direccion">Obteniendo dirección del sector…</string>
+    <string name="negocios_mapa_direccion_prefijo">Sector detectado: %1$s</string>
+    <string name="inicio_productos_titulo">Productos de la feria</string>
+    <string name="inicio_productos_vacio">Aún no hay productos disponibles en Supabase.</string>
     <string name="auth_ingresar_comprador">Soy comprador · Iniciar sesión</string>
     <string name="auth_ingresar_vendedor">Soy vendedor · Iniciar sesión</string>
     <string name="auth_ingresar_admin">Soy administrador · Iniciar sesión</string>
