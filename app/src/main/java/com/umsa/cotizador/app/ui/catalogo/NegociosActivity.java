@@ -11,9 +11,15 @@ import androidx.navigation.fragment.NavHostFragment;
 
 import com.google.android.material.bottomnavigation.BottomNavigationView;
 import com.umsa.cotizador.app.R;
+import com.umsa.cotizador.app.data.Callback;
+import com.umsa.cotizador.app.data.SesionManager;
 import com.umsa.cotizador.app.data.model.Negocio;
+import com.umsa.cotizador.app.data.model.Rol;
+import com.umsa.cotizador.app.data.model.Usuario;
 import com.umsa.cotizador.app.data.repository.NegocioRepositoryFactory;
 import com.umsa.cotizador.app.data.repository.ProductoRepositoryFactory;
+import com.umsa.cotizador.app.data.repository.UsuarioRepositoryFactory;
+import com.umsa.cotizador.app.ui.admin.AdministracionActivity;
 import com.umsa.cotizador.app.ui.auth.AuthActivity;
 import com.umsa.cotizador.app.viewmodel.NegocioViewModel;
 import com.umsa.cotizador.app.viewmodel.NegocioViewModelFactory;
@@ -24,6 +30,15 @@ import java.util.List;
 
 /** Activity anfitriona del grafo de negocios, catálogo y barra inferior del vendedor (R07–R17). */
 public final class NegociosActivity extends AppCompatActivity {
+    /** Extra opcional para abrir una pestaña específica del vendedor al volver de Perfil. */
+    public static final String EXTRA_SECCION = "seccion_vendedor";
+    /** Valor para abrir el listado de negocios del vendedor. */
+    public static final int SECCION_NEGOCIO = R.id.nav_vendedor_negocio;
+    /** Valor para abrir el catálogo de productos del primer negocio. */
+    public static final int SECCION_CATALOGO = R.id.nav_vendedor_catalogo;
+    /** Valor para abrir el selector de ubicación del puesto. */
+    public static final int SECCION_UBICACION = R.id.nav_vendedor_ubicacion;
+
     private NegocioViewModel viewModel;
     private ProductoViewModel productoViewModel;
     private NavController navController;
@@ -31,6 +46,9 @@ public final class NegociosActivity extends AppCompatActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        if (!validarAccesoVendedor()) {
+            return;
+        }
         setContentView(R.layout.activity_negocios);
         viewModel = new ViewModelProvider(this,
                 new NegocioViewModelFactory(NegocioRepositoryFactory.crear(this)))
@@ -53,6 +71,66 @@ public final class NegociosActivity extends AppCompatActivity {
                 .findFragmentById(R.id.nav_host_negocios);
         navController = host.getNavController();
         configurarBarraInferior(findViewById(R.id.bottomNavVendedor));
+        sincronizarIdUsuarioSiFalta();
+        aplicarSeccionInicial(getIntent());
+    }
+
+    @Override
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        setIntent(intent);
+        aplicarSeccionInicial(intent);
+    }
+
+    private boolean validarAccesoVendedor() {
+        if (!SesionManager.estaAutenticado(this)) {
+            Intent intent = new Intent(this, AuthActivity.class);
+            intent.putExtra(AuthActivity.EXTRA_ROL_SOLICITADO, Rol.VENDEDOR);
+            startActivity(intent);
+            finish();
+            return false;
+        }
+        String rol = SesionManager.getRol(this);
+        if (Rol.ADMINISTRADOR.equals(rol)) {
+            startActivity(new Intent(this, AdministracionActivity.class));
+            finish();
+            return false;
+        }
+        if (!Rol.VENDEDOR.equals(rol)) {
+            startActivity(new Intent(this, BusquedaActivity.class));
+            finish();
+            return false;
+        }
+        return true;
+    }
+
+    private void sincronizarIdUsuarioSiFalta() {
+        if (!SesionManager.getIdUsuario(this).isEmpty()) {
+            return;
+        }
+        UsuarioRepositoryFactory.crear(this).seleccionarRolDirecto(Rol.VENDEDOR,
+                new Callback<Usuario>() {
+                    @Override
+                    public void onExito(Usuario dato) {
+                        viewModel.cargarPropios();
+                    }
+
+                    @Override
+                    public void onError(String mensaje) {
+                        Toast.makeText(NegociosActivity.this, mensaje, Toast.LENGTH_LONG).show();
+                    }
+                });
+    }
+
+    private void aplicarSeccionInicial(Intent intent) {
+        if (intent == null || !intent.hasExtra(EXTRA_SECCION)) {
+            return;
+        }
+        int seccion = intent.getIntExtra(EXTRA_SECCION, SECCION_NEGOCIO);
+        if (seccion != SECCION_NEGOCIO) {
+            BottomNavigationView barra = findViewById(R.id.bottomNavVendedor);
+            barra.setSelectedItemId(seccion);
+        }
     }
 
     /** Expone el ViewModel de negocios compartido a los fragments del grafo. */
@@ -95,7 +173,7 @@ public final class NegociosActivity extends AppCompatActivity {
         }
         if (id == R.id.nav_vendedor_perfil) {
             startActivity(new Intent(this, AuthActivity.class));
-            return true;
+            return false;
         }
         return false;
     }

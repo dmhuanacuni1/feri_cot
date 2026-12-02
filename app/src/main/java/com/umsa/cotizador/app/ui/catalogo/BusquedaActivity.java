@@ -12,11 +12,14 @@ import androidx.navigation.fragment.NavHostFragment;
 
 import com.google.android.material.bottomnavigation.BottomNavigationView;
 import com.umsa.cotizador.app.R;
+import com.umsa.cotizador.app.data.SesionManager;
+import com.umsa.cotizador.app.data.model.Rol;
 import com.umsa.cotizador.app.data.repository.BusquedaRepositoryFactory;
 import com.umsa.cotizador.app.data.repository.ComparacionRepositoryFactory;
 import com.umsa.cotizador.app.data.repository.ListaDeseosRepositoryFactory;
 import com.umsa.cotizador.app.data.repository.ResenasRepositoryFactory;
 import com.umsa.cotizador.app.data.repository.UsuarioRepositoryFactory;
+import com.umsa.cotizador.app.ui.admin.AdministracionActivity;
 import com.umsa.cotizador.app.ui.common.NavegacionCompradorHelper;
 import com.umsa.cotizador.app.viewmodel.BusquedaViewModel;
 import com.umsa.cotizador.app.viewmodel.BusquedaViewModelFactory;
@@ -49,6 +52,9 @@ public final class BusquedaActivity extends AppCompatActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        if (redirigirSegunRolActivo()) {
+            return;
+        }
         setContentView(R.layout.activity_busqueda);
         inicializarViewModels();
         observarMensajes();
@@ -76,10 +82,39 @@ public final class BusquedaActivity extends AppCompatActivity {
     }
 
     @Override
+    protected void onResume() {
+        super.onResume();
+        redirigirSegunRolActivo();
+    }
+
+    @Override
     protected void onNewIntent(Intent intent) {
         super.onNewIntent(intent);
         setIntent(intent);
-        manejarDestinoIntent(intent);
+        if (!redirigirSegunRolActivo()) {
+            manejarDestinoIntent(intent);
+        }
+    }
+
+    private boolean redirigirSegunRolActivo() {
+        if (!SesionManager.estaAutenticado(this)) {
+            return false;
+        }
+        String rol = SesionManager.getRol(this);
+        Class<?> destino = null;
+        if (Rol.VENDEDOR.equals(rol)) {
+            destino = NegociosActivity.class;
+        } else if (Rol.ADMINISTRADOR.equals(rol)) {
+            destino = AdministracionActivity.class;
+        }
+        if (destino == null) {
+            return false;
+        }
+        Intent intent = new Intent(this, destino);
+        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+        startActivity(intent);
+        finish();
+        return true;
     }
 
     /** Expone el ViewModel compartido a los fragments del grafo de búsqueda. */

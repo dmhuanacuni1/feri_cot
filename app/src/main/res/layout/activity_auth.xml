@@ -16,6 +16,7 @@
         app:navGraph="@navigation/nav_auth" />
 
     <View
+        android:id="@+id/dividerBottomPerfil"
         android:layout_width="match_parent"
         android:layout_height="1dp"
         android:background="@color/uyustus_borde" />

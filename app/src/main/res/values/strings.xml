@@ -253,7 +253,23 @@
     <string name="admin_abrir">Abrir</string>
     <string name="catalogo_sin_fotos">[ Fotografía del producto ]</string>
     <string name="negocios_vacio">Registra primero tu negocio para gestionar su catálogo.</string>
+    <string name="negocios_lista_vacia">Aún no registraste tu puesto en la Feria Uyustus. Toca + para registrarlo.</string>
+    <string name="negocios_guardado_ok">Negocio guardado correctamente.</string>
     <string name="auth_ingresar_comprador">Soy comprador · Iniciar sesión</string>
     <string name="auth_ingresar_vendedor">Soy vendedor · Iniciar sesión</string>
+    <string name="auth_ingresar_admin">Soy administrador · Iniciar sesión</string>
+    <string name="auth_titulo_vendedor">Acceso para vendedores</string>
+    <string name="auth_subtitulo_vendedor">Inicia sesión con Auth0 para registrar tu puesto y publicar productos.</string>
+    <string name="auth_titulo_admin">Acceso administrativo</string>
+    <string name="auth_subtitulo_admin">Inicia sesión con tu cuenta autorizada de administrador.</string>
+    <string name="auth_volver_inicio">Volver al inicio</string>
     <string name="inicio_soy_comprador">Soy comprador</string>
+    <string name="perfil_badge_comprador">COMPRADOR</string>
+    <string name="perfil_badge_vendedor">VENDEDOR</string>
+    <string name="perfil_badge_admin">ADMINISTRADOR</string>
+    <string name="perfil_titulo_vendedor">Cuenta de vendedor</string>
+    <string name="perfil_titulo_admin">Cuenta de administrador</string>
+    <string name="perfil_ir_comprador">Ir al inicio de Comprador</string>
+    <string name="perfil_ir_vendedor">Ir a Mis negocios y catálogo</string>
+    <string name="perfil_ir_admin">Ir a Panel de Supervisión</string>
 </resources>
