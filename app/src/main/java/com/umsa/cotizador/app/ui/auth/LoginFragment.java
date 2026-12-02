@@ -31,9 +31,12 @@ public final class LoginFragment extends Fragment {
         AuthActivity actividad = (AuthActivity) requireActivity();
         UsuarioViewModel viewModel = actividad.getViewModel();
 
+        TextView titulo = vista.findViewById(R.id.tvAuthTitulo);
+        TextView subtitulo = vista.findViewById(R.id.tvAuthSubtitulo);
         MaterialButton botonComprador = vista.findViewById(R.id.btnAuth0);
         MaterialButton botonVendedor = vista.findViewById(R.id.btnAuth0Vendedor);
         MaterialButton botonAnonimo = vista.findViewById(R.id.btnAnonimo);
+        MaterialButton botonVolver = vista.findViewById(R.id.btnVolverInicioLogin);
         ProgressBar progreso = vista.findViewById(R.id.progressAuth);
         TextView aviso = vista.findViewById(R.id.tvAviso);
 
@@ -47,14 +50,31 @@ public final class LoginFragment extends Fragment {
         String rolPrefijado = actividad.getIntent()
                 .getStringExtra(AuthActivity.EXTRA_ROL_SOLICITADO);
         if (Rol.VENDEDOR.equals(rolPrefijado)) {
+            titulo.setText(R.string.auth_titulo_vendedor);
+            subtitulo.setText(R.string.auth_subtitulo_vendedor);
             botonComprador.setVisibility(View.GONE);
+            botonVendedor.setVisibility(View.VISIBLE);
+            botonAnonimo.setVisibility(View.GONE);
+            botonVolver.setVisibility(View.VISIBLE);
+        } else if (Rol.ADMINISTRADOR.equals(rolPrefijado)) {
+            titulo.setText(R.string.auth_titulo_admin);
+            subtitulo.setText(R.string.auth_subtitulo_admin);
+            botonComprador.setText(R.string.auth_ingresar_admin);
+            botonComprador.setVisibility(View.VISIBLE);
+            botonVendedor.setVisibility(View.GONE);
+            botonAnonimo.setVisibility(View.GONE);
+            botonVolver.setVisibility(View.VISIBLE);
         } else if (Rol.COMPRADOR.equals(rolPrefijado)) {
             botonVendedor.setVisibility(View.GONE);
         }
 
-        botonComprador.setOnClickListener(v -> viewModel.iniciarSesion(actividad, Rol.COMPRADOR));
+        botonComprador.setOnClickListener(v -> {
+            String rol = Rol.ADMINISTRADOR.equals(rolPrefijado) ? null : Rol.COMPRADOR;
+            viewModel.iniciarSesion(actividad, rol);
+        });
         botonVendedor.setOnClickListener(v -> viewModel.iniciarSesion(actividad, Rol.VENDEDOR));
         botonAnonimo.setOnClickListener(v -> actividad.continuarAnonimo());
+        botonVolver.setOnClickListener(v -> actividad.finish());
 
         viewModel.getCargando().observe(getViewLifecycleOwner(), cargando -> {
             boolean activo = Boolean.TRUE.equals(cargando);

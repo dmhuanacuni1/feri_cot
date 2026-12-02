@@ -81,8 +81,12 @@ public final class UsuarioRepositoryImpl implements UsuarioRepository {
             dispatcher.ejecutar(() -> callback.onError("Rol directo no permitido."));
             return;
         }
+        String idPrevio = sesion.idUsuario();
         CredencialesAuth0 conRol = aplicarRolEnCredenciales(sesion.credenciales(), rolSolicitado);
         sesion.guardar(conRol);
+        if (Validaciones.noVacio(idPrevio)) {
+            sesion.actualizarPerfil(idPrevio, rolSolicitado);
+        }
         sincronizar(conRol, rolSolicitado, callback);
     }
 

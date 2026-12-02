@@ -24,6 +24,7 @@
             android:textStyle="bold" />
 
         <com.google.android.material.textview.MaterialTextView
+            android:id="@+id/tvAuthTitulo"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="10dp"
@@ -33,6 +34,7 @@
             android:textStyle="bold" />
 
         <com.google.android.material.textview.MaterialTextView
+            android:id="@+id/tvAuthSubtitulo"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="6dp"
@@ -78,6 +80,17 @@
                     android:text="@string/auth_boton_anonimo"
                     android:textAllCaps="false"
                     android:textColor="@color/uyustus_secundario" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnVolverInicioLogin"
+                    style="@style/Widget.MaterialComponents.Button.TextButton"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:text="@string/auth_volver_inicio"
+                    android:textAllCaps="false"
+                    android:textColor="@color/uyustus_secundario"
+                    android:visibility="gone" />
 
                 <ProgressBar
                     android:id="@+id/progressAuth"

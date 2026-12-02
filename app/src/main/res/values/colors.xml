@@ -8,4 +8,5 @@
     <color name="uyustus_chip_bg">#E0EFED</color>
     <color name="uyustus_placeholder">#D8E7E4</color>
     <color name="uyustus_borde">#D7E2DF</color>
+    <color name="uyustus_error">#B91C1C</color>
 </resources>

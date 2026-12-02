@@ -4,6 +4,7 @@ import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.ProgressBar;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -37,13 +38,21 @@ public final class MisNegociosFragment extends Fragment implements NegocioAdapte
         viewModel = ((NegociosActivity) requireActivity()).getViewModel();
 
         RecyclerView lista = vista.findViewById(R.id.rvMisNegocios);
+        ProgressBar progreso = vista.findViewById(R.id.pbMisNegocios);
+        View cardVacio = vista.findViewById(R.id.cardVacioNegocios);
         lista.setLayoutManager(new LinearLayoutManager(requireContext()));
         adapter = new NegocioAdapter(new ArrayList<>(), this);
         lista.setAdapter(adapter);
 
         configurarBotonNuevo(vista);
 
-        viewModel.getNegocios().observe(getViewLifecycleOwner(), adapter::submit);
+        viewModel.getCargando().observe(getViewLifecycleOwner(), cargando ->
+                progreso.setVisibility(Boolean.TRUE.equals(cargando) ? View.VISIBLE : View.GONE));
+        viewModel.getNegocios().observe(getViewLifecycleOwner(), datos -> {
+            adapter.submit(datos);
+            boolean vacio = datos == null || datos.isEmpty();
+            cardVacio.setVisibility(vacio ? View.VISIBLE : View.GONE);
+        });
         viewModel.cargarPropios();
     }
 

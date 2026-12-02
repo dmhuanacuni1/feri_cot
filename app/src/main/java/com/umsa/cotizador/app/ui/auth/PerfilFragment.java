@@ -12,7 +12,6 @@ import android.widget.TextView;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
-import androidx.navigation.Navigation;
 
 import com.google.android.material.button.MaterialButton;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
@@ -40,6 +39,8 @@ public final class PerfilFragment extends Fragment {
         AuthActivity actividad = (AuthActivity) requireActivity();
         UsuarioViewModel viewModel = actividad.getViewModel();
 
+        TextView badge = vista.findViewById(R.id.tvPerfilBadge);
+        TextView titulo = vista.findViewById(R.id.tvPerfilTitulo);
         TextView correo = vista.findViewById(R.id.tvCorreo);
         TextView rol = vista.findViewById(R.id.tvRol);
         TextView estado = vista.findViewById(R.id.tvEstado);
@@ -58,8 +59,25 @@ public final class PerfilFragment extends Fragment {
             rol.setText(usuario.getRol());
             estado.setText(usuario.getEstado());
             id.setText(usuario.getId());
-            explorarCatalogo.setVisibility(
-                    Rol.COMPRADOR.equals(usuario.getRol()) ? View.GONE : View.VISIBLE);
+            if (Rol.VENDEDOR.equals(usuario.getRol())) {
+                badge.setText(R.string.perfil_badge_vendedor);
+                titulo.setText(R.string.perfil_titulo_vendedor);
+                continuar.setText(R.string.perfil_ir_vendedor);
+                explorarCatalogo.setVisibility(View.GONE);
+                listaDeseos.setVisibility(View.GONE);
+            } else if (Rol.ADMINISTRADOR.equals(usuario.getRol())) {
+                badge.setText(R.string.perfil_badge_admin);
+                titulo.setText(R.string.perfil_titulo_admin);
+                continuar.setText(R.string.perfil_ir_admin);
+                explorarCatalogo.setVisibility(View.GONE);
+                listaDeseos.setVisibility(View.GONE);
+            } else {
+                badge.setText(R.string.perfil_badge_comprador);
+                titulo.setText(R.string.perfil_titulo);
+                continuar.setText(R.string.perfil_ir_comprador);
+                explorarCatalogo.setVisibility(View.VISIBLE);
+                listaDeseos.setVisibility(View.VISIBLE);
+            }
         });
 
         continuar.setOnClickListener(v -> {
@@ -77,7 +95,7 @@ public final class PerfilFragment extends Fragment {
                 startActivity(new Intent(requireContext(), ListaDeseosActivity.class)));
 
         cerrar.setOnClickListener(v -> viewModel.cerrarSesion(actividad,
-                () -> Navigation.findNavController(vista).navigate(R.id.action_perfil_to_login)));
+                () -> actividad.cerrarYReiniciarInicio()));
     }
 
     private void abrirDialogoEditarCorreo(UsuarioViewModel viewModel) {

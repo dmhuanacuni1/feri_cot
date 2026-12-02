@@ -15,8 +15,20 @@
         android:paddingBottom="32dp">
 
         <com.google.android.material.textview.MaterialTextView
+            android:id="@+id/tvPerfilBadge"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:letterSpacing="0.08"
+            android:text="@string/perfil_badge_comprador"
+            android:textColor="@color/uyustus_primary"
+            android:textSize="12sp"
+            android:textStyle="bold" />
+
+        <com.google.android.material.textview.MaterialTextView
+            android:id="@+id/tvPerfilTitulo"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
             android:text="@string/perfil_titulo"
             android:textColor="@color/uyustus_dark"
             android:textSize="26sp"

@@ -61,7 +61,7 @@ public final class NavegacionCompradorHelper {
             if (id == R.id.nav_perfil) {
                 Intent intent = new Intent(actividad, AuthActivity.class);
                 actividad.startActivity(intent);
-                return true;
+                return false;
             }
             return false;
         });

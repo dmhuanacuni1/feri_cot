@@ -7,6 +7,7 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.EditText;
+import android.widget.ProgressBar;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -80,6 +81,8 @@ public final class NegocioFormFragment extends Fragment {
         coordenadas = vista.findViewById(R.id.tvCoordenadasForm);
         MaterialButton elegir = vista.findViewById(R.id.btnElegirUbicacion);
         MaterialButton guardar = vista.findViewById(R.id.btnGuardarNegocio);
+        ProgressBar progreso = vista.findViewById(R.id.pbNegocioForm);
+        TextView errorTexto = vista.findViewById(R.id.tvErrorNegocioForm);
 
         restaurarArgumentos();
         mostrarCoordenadas();
@@ -91,26 +94,39 @@ public final class NegocioFormFragment extends Fragment {
             selectorUbicacion.launch(intent);
         });
 
-        guardar.setOnClickListener(v -> viewModel.guardar(new Negocio(
-                idNegocio,
-                "",
-                texto(campoNombre),
-                texto(campoDescripcion),
-                latitud,
-                longitud,
-                texto(campoDireccion),
-                Negocio.ESTADO_EN_REVISION,
-                null)));
+        guardar.setOnClickListener(v -> {
+            errorTexto.setVisibility(View.GONE);
+            viewModel.guardar(new Negocio(
+                    idNegocio,
+                    "",
+                    texto(campoNombre),
+                    texto(campoDescripcion),
+                    latitud,
+                    longitud,
+                    texto(campoDireccion),
+                    Negocio.ESTADO_EN_REVISION,
+                    null));
+        });
+
+        viewModel.getCargando().observe(getViewLifecycleOwner(), cargando -> {
+            boolean activo = Boolean.TRUE.equals(cargando);
+            progreso.setVisibility(activo ? View.VISIBLE : View.GONE);
+            guardar.setEnabled(!activo);
+            elegir.setEnabled(!activo);
+        });
 
         viewModel.getGuardado().observe(getViewLifecycleOwner(), negocio -> {
             if (negocio != null) {
                 viewModel.limpiarGuardado();
+                Toast.makeText(requireContext(), R.string.negocios_guardado_ok, Toast.LENGTH_SHORT)
+                        .show();
                 Navigation.findNavController(vista).popBackStack();
             }
         });
         viewModel.getError().observe(getViewLifecycleOwner(), mensaje -> {
             if (mensaje != null && !mensaje.isEmpty()) {
-                Toast.makeText(requireContext(), mensaje, Toast.LENGTH_LONG).show();
+                errorTexto.setText(mensaje);
+                errorTexto.setVisibility(View.VISIBLE);
             }
         });
     }

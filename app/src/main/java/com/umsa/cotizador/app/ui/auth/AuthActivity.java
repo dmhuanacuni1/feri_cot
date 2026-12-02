@@ -2,15 +2,19 @@ package com.umsa.cotizador.app.ui.auth;
 
 import android.content.Intent;
 import android.os.Bundle;
+import android.view.View;
 import android.widget.Toast;
 
+import androidx.annotation.Nullable;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.navigation.NavController;
 import androidx.navigation.NavDestination;
 import androidx.navigation.fragment.NavHostFragment;
 
+import com.google.android.material.bottomnavigation.BottomNavigationView;
 import com.umsa.cotizador.app.R;
+import com.umsa.cotizador.app.data.SesionManager;
 import com.umsa.cotizador.app.data.model.Rol;
 import com.umsa.cotizador.app.data.model.Usuario;
 import com.umsa.cotizador.app.data.repository.UsuarioRepositoryFactory;
@@ -23,7 +27,7 @@ import com.umsa.cotizador.app.viewmodel.UsuarioViewModelFactory;
 
 /**
  * Activity anfitriona de la autenticación con Auth0 y del perfil del usuario (R01–R06, Mod 09).
- * Soporta registro/acceso directo como Comprador o Vendedor y retorno contextual.
+ * Adapta su barra inferior y destino según el rol activo (Comprador, Vendedor o Administrador).
  */
 public final class AuthActivity extends AppCompatActivity {
     /** Extra opcional para volver al buscador después de exigir acceso. */
@@ -32,10 +36,12 @@ public final class AuthActivity extends AppCompatActivity {
     public static final String DESTINO_BUSCAR = "buscar";
     /** Extra booleano para regresar a la pantalla origen tras autenticar con éxito. */
     public static final String EXTRA_RETORNO = "retorno_contextual";
-    /** Extra con el rol solicitado al registrarse o iniciar sesión (Comprador o Vendedor). */
+    /** Extra con el rol solicitado al registrarse o iniciar sesión. */
     public static final String EXTRA_ROL_SOLICITADO = "rol_solicitado";
 
     private UsuarioViewModel viewModel;
+    private BottomNavigationView bottomNav;
+    private View dividerBottom;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -45,8 +51,9 @@ public final class AuthActivity extends AppCompatActivity {
                 new UsuarioViewModelFactory(UsuarioRepositoryFactory.crear(this)))
                 .get(UsuarioViewModel.class);
 
-        NavegacionCompradorHelper.configurarSecundaria(
-                this, findViewById(R.id.bottomNavPerfil), R.id.nav_perfil);
+        bottomNav = findViewById(R.id.bottomNavPerfil);
+        dividerBottom = findViewById(R.id.dividerBottomPerfil);
+        actualizarBarraPorRol(resolverRolInicial());
 
         viewModel.getUsuario().observe(this, usuario -> {
             if (usuario != null) {
@@ -66,6 +73,73 @@ public final class AuthActivity extends AppCompatActivity {
         viewModel.restaurarSesion();
     }
 
+    @Nullable
+    private String resolverRolInicial() {
+        if (SesionManager.estaAutenticado(this)) {
+            return SesionManager.getRol(this);
+        }
+        return getIntent().getStringExtra(EXTRA_ROL_SOLICITADO);
+    }
+
+    private void actualizarBarraPorRol(@Nullable String rol) {
+        boolean autenticado = SesionManager.estaAutenticado(this);
+        if (!autenticado && (Rol.VENDEDOR.equals(rol) || Rol.ADMINISTRADOR.equals(rol))) {
+            dividerBottom.setVisibility(View.GONE);
+            bottomNav.setVisibility(View.GONE);
+            return;
+        }
+        dividerBottom.setVisibility(View.VISIBLE);
+        bottomNav.setVisibility(View.VISIBLE);
+        if (autenticado && Rol.VENDEDOR.equals(rol)) {
+            configurarBarraVendedor();
+        } else if (autenticado && Rol.ADMINISTRADOR.equals(rol)) {
+            configurarBarraAdmin();
+        } else {
+            bottomNav.setOnItemSelectedListener(null);
+            bottomNav.getMenu().clear();
+            bottomNav.inflateMenu(R.menu.menu_bottom_comprador);
+            NavegacionCompradorHelper.configurarSecundaria(this, bottomNav, R.id.nav_perfil);
+        }
+    }
+
+    private void configurarBarraVendedor() {
+        bottomNav.setOnItemSelectedListener(null);
+        bottomNav.getMenu().clear();
+        bottomNav.inflateMenu(R.menu.menu_bottom_vendedor);
+        bottomNav.setSelectedItemId(R.id.nav_vendedor_perfil);
+        bottomNav.setOnItemSelectedListener(item -> {
+            int id = item.getItemId();
+            if (id == R.id.nav_vendedor_perfil) {
+                return true;
+            }
+            Intent intent = new Intent(this, NegociosActivity.class);
+            intent.putExtra(NegociosActivity.EXTRA_SECCION, id);
+            intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+            startActivity(intent);
+            finish();
+            return true;
+        });
+    }
+
+    private void configurarBarraAdmin() {
+        bottomNav.setOnItemSelectedListener(null);
+        bottomNav.getMenu().clear();
+        bottomNav.inflateMenu(R.menu.menu_bottom_admin);
+        bottomNav.setSelectedItemId(R.id.nav_admin_perfil);
+        bottomNav.setOnItemSelectedListener(item -> {
+            int id = item.getItemId();
+            if (id == R.id.nav_admin_perfil) {
+                return true;
+            }
+            Intent intent = new Intent(this, AdministracionActivity.class);
+            intent.putExtra(AdministracionActivity.EXTRA_SECCION, id);
+            intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+            startActivity(intent);
+            finish();
+            return true;
+        });
+    }
+
     private void manejarUsuarioAutenticado(Usuario usuario) {
         if (getIntent().getBooleanExtra(EXTRA_RETORNO, false)) {
             setResult(RESULT_OK);
@@ -73,10 +147,11 @@ public final class AuthActivity extends AppCompatActivity {
             return;
         }
         String rolSolicitado = getIntent().getStringExtra(EXTRA_ROL_SOLICITADO);
-        if (Rol.VENDEDOR.equals(rolSolicitado) || Rol.COMPRADOR.equals(rolSolicitado)) {
+        if (rolSolicitado != null && !rolSolicitado.isEmpty()) {
             abrirSegunRol(usuario);
             return;
         }
+        actualizarBarraPorRol(usuario.getRol());
         navegarAPerfil();
     }
 
@@ -99,9 +174,19 @@ public final class AuthActivity extends AppCompatActivity {
         finish();
     }
 
-    /** RBAC de la interfaz: cada rol entra a su panel. */
+    /** Reinicia el flujo en la portada principal después de cerrar sesión. */
+    public void cerrarYReiniciarInicio() {
+        Intent intent = new Intent(this, BusquedaActivity.class);
+        intent.putExtra(BusquedaActivity.EXTRA_DESTINO, BusquedaActivity.DESTINO_INICIO);
+        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+        startActivity(intent);
+        finish();
+    }
+
+    /** RBAC de la interfaz: cada rol entra exclusivamente a su panel. */
     public void abrirSegunRol(Usuario usuario) {
-        if (DESTINO_BUSCAR.equals(getIntent().getStringExtra(EXTRA_DESTINO))) {
+        if (DESTINO_BUSCAR.equals(getIntent().getStringExtra(EXTRA_DESTINO))
+                && Rol.COMPRADOR.equals(usuario.getRol())) {
             continuarAnonimo();
             return;
         }
@@ -113,7 +198,9 @@ public final class AuthActivity extends AppCompatActivity {
         } else {
             destino = BusquedaActivity.class;
         }
-        startActivity(new Intent(this, destino));
+        Intent intent = new Intent(this, destino);
+        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+        startActivity(intent);
         finish();
     }
 

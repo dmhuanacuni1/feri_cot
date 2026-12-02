@@ -46,6 +46,7 @@ public final class InicioFragment extends Fragment {
     private TextView tvSesionDetalle;
     private MaterialButton btnSesionAccion;
     private ChipGroup grupoCategorias;
+    private View contenedorRoles;
     private String navegacionPendiente;
 
     @Nullable
@@ -69,6 +70,7 @@ public final class InicioFragment extends Fragment {
         tvSesionDetalle = vista.findViewById(R.id.tvInicioSesionDetalle);
         btnSesionAccion = vista.findViewById(R.id.btnInicioSesionAccion);
         grupoCategorias = vista.findViewById(R.id.cgInicioCategorias);
+        contenedorRoles = vista.findViewById(R.id.contenedorRolesInicio);
 
         vista.findViewById(R.id.btnInicioExplorar).setOnClickListener(v -> irABusqueda(""));
         campoBuscar.setOnEditorActionListener((v, actionId, event) -> {
@@ -157,10 +159,16 @@ public final class InicioFragment extends Fragment {
             tvSesionTitulo.setText(R.string.inicio_sesion_activa);
             tvSesionDetalle.setText(getString(R.string.inicio_sesion_rol, rol));
             btnSesionAccion.setText(R.string.inicio_cerrar_sesion);
+            if (contenedorRoles != null) {
+                contenedorRoles.setVisibility(View.GONE);
+            }
         } else {
             tvSesionTitulo.setText(R.string.inicio_sin_sesion_titulo);
             tvSesionDetalle.setText(R.string.inicio_sin_sesion_sub);
             btnSesionAccion.setText(R.string.busqueda_iniciar_sesion);
+            if (contenedorRoles != null) {
+                contenedorRoles.setVisibility(View.VISIBLE);
+            }
         }
         actualizarTarjetaAccesoLibre();
     }
@@ -198,7 +206,9 @@ public final class InicioFragment extends Fragment {
 
     private void abrirAdmin() {
         if (!usuarioViewModel.haySesion()) {
-            startActivity(new Intent(requireContext(), AuthActivity.class));
+            Intent intent = new Intent(requireContext(), AuthActivity.class);
+            intent.putExtra(AuthActivity.EXTRA_ROL_SOLICITADO, Rol.ADMINISTRADOR);
+            startActivity(intent);
             return;
         }
         Usuario actual = usuarioViewModel.getUsuario().getValue();

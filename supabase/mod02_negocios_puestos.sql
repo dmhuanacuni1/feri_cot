@@ -141,6 +141,112 @@ create policy negocios_delete_mod02 on public.negocios
   using (public.es_dueno_negocio(id_negocio) or public.es_admin());
 
 -- ---------------------------------------------------------------------------
+-- 6. RPCs seguras para registrar y actualizar negocios del vendedor autenticado
+-- ---------------------------------------------------------------------------
+create or replace function public.registrar_negocio(
+  p_nombre text,
+  p_descripcion text,
+  p_latitud numeric,
+  p_longitud numeric,
+  p_direccion text
+)
+returns setof public.negocios
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  v_sub text;
+  v_usuario public.usuarios%rowtype;
+  v_negocio public.negocios%rowtype;
+begin
+  v_sub := public.auth0_sub();
+  if v_sub is null or trim(v_sub) = '' then
+    raise exception 'Inicia sesión con Auth0 para registrar un negocio';
+  end if;
+
+  if nullif(trim(coalesce(p_nombre, '')), '') is null then
+    raise exception 'El nombre del negocio es obligatorio';
+  end if;
+  if nullif(trim(coalesce(p_direccion, '')), '') is null then
+    raise exception 'La dirección o referencia del puesto es obligatoria';
+  end if;
+
+  select * into v_usuario
+    from public.usuarios
+   where auth0_sub = v_sub
+   limit 1;
+
+  if not found then
+    insert into public.usuarios (auth0_sub, id_rol, estado)
+    values (v_sub, 'Vendedor', 'Activo')
+    returning * into v_usuario;
+  elsif v_usuario.estado <> 'Activo' then
+    raise exception 'Tu cuenta se encuentra suspendida';
+  elsif v_usuario.id_rol = 'Comprador' then
+    update public.usuarios
+       set id_rol = 'Vendedor'
+     where id_usuario = v_usuario.id_usuario
+    returning * into v_usuario;
+  elsif v_usuario.id_rol not in ('Vendedor', 'Administrador') then
+    raise exception 'Solo un vendedor puede registrar negocios';
+  end if;
+
+  insert into public.negocios (
+    id_usuario, nombre, descripcion, latitud, longitud, direccion, referencia, estado
+  )
+  values (
+    v_usuario.id_usuario,
+    trim(p_nombre),
+    coalesce(trim(p_descripcion), ''),
+    p_latitud,
+    p_longitud,
+    trim(p_direccion),
+    trim(p_direccion),
+    'En revisión'
+  )
+  returning * into v_negocio;
+
+  return next v_negocio;
+end;
+$$;
+
+create or replace function public.actualizar_negocio(
+  p_id_negocio uuid,
+  p_nombre text,
+  p_descripcion text,
+  p_latitud numeric,
+  p_longitud numeric,
+  p_direccion text
+)
+returns void
+language plpgsql
+security definer
+set search_path = public
+as $$
+begin
+  if not (public.es_dueno_negocio(p_id_negocio) or public.es_admin()) then
+    raise exception 'No tienes permiso para modificar este negocio';
+  end if;
+
+  update public.negocios
+     set nombre = trim(p_nombre),
+         descripcion = coalesce(trim(p_descripcion), ''),
+         latitud = p_latitud,
+         longitud = p_longitud,
+         direccion = trim(p_direccion),
+         referencia = trim(p_direccion)
+   where id_negocio = p_id_negocio;
+end;
+$$;
+
+revoke all on function public.registrar_negocio(text, text, numeric, numeric, text) from public;
+grant execute on function public.registrar_negocio(text, text, numeric, numeric, text) to authenticated;
+
+revoke all on function public.actualizar_negocio(uuid, text, text, numeric, numeric, text) from public;
+grant execute on function public.actualizar_negocio(uuid, text, text, numeric, numeric, text) to authenticated;
+
+-- ---------------------------------------------------------------------------
 -- 6. Permisos mínimos
 -- ---------------------------------------------------------------------------
 grant select on public.negocios to anon, authenticated;

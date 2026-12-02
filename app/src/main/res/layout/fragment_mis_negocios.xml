@@ -14,8 +14,18 @@
         android:paddingBottom="88dp">
 
         <com.google.android.material.textview.MaterialTextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:letterSpacing="0.08"
+            android:text="@string/vendedor_badge"
+            android:textColor="@color/uyustus_primary"
+            android:textSize="12sp"
+            android:textStyle="bold" />
+
+        <com.google.android.material.textview.MaterialTextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
             android:text="@string/negocios_titulo"
             android:textColor="@color/uyustus_dark"
             android:textSize="24sp"
@@ -28,6 +38,31 @@
             android:text="@string/negocios_subtitulo"
             android:textColor="@color/uyustus_secundario"
             android:textSize="13sp" />
+
+        <ProgressBar
+            android:id="@+id/pbMisNegocios"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center_horizontal"
+            android:layout_marginTop="16dp"
+            android:visibility="gone" />
+
+        <com.google.android.material.card.MaterialCardView
+            android:id="@+id/cardVacioNegocios"
+            style="@style/UyustusCard"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:visibility="gone">
+
+            <com.google.android.material.textview.MaterialTextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:padding="16dp"
+                android:text="@string/negocios_lista_vacia"
+                android:textColor="@color/uyustus_secundario"
+                android:textSize="14sp" />
+        </com.google.android.material.card.MaterialCardView>
 
         <androidx.recyclerview.widget.RecyclerView
             android:id="@+id/rvMisNegocios"

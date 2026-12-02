@@ -75,6 +75,66 @@ public final class SupabaseNegocioDataSource implements NegocioDataSource {
             return;
         }
         try {
+            JSONObject rpcCuerpo = cuerpoRpc(negocio);
+            cliente.rpc("registrar_negocio", rpcCuerpo.toString(), new Callback<String>() {
+                @Override
+                public void onExito(String dato) {
+                    try {
+                        callback.onExito(parsearFila(primeraFila(dato)));
+                    } catch (JSONException e) {
+                        callback.onError("Respuesta de negocio inválida: " + e.getMessage());
+                    }
+                }
+
+                @Override
+                public void onError(String mensaje) {
+                    if (esRpcNoDisponible(mensaje)) {
+                        crearDirecto(idUsuario, negocio, callback);
+                    } else {
+                        callback.onError(mensaje);
+                    }
+                }
+            });
+        } catch (JSONException e) {
+            callback.onError("No se pudo preparar el negocio: " + e.getMessage());
+        }
+    }
+
+    @Override
+    public void actualizar(Negocio negocio, Callback<Void> callback) {
+        if (!Configuracion.hayBackend()) {
+            callback.onError("Supabase no está configurado en local.properties.");
+            return;
+        }
+        if (!cliente.haySesion()) {
+            callback.onError(SIN_JWT);
+            return;
+        }
+        try {
+            JSONObject rpcCuerpo = cuerpoRpc(negocio);
+            rpcCuerpo.put("p_id_negocio", negocio.getId());
+            cliente.rpc("actualizar_negocio", rpcCuerpo.toString(), new Callback<String>() {
+                @Override
+                public void onExito(String dato) {
+                    callback.onExito(null);
+                }
+
+                @Override
+                public void onError(String mensaje) {
+                    if (esRpcNoDisponible(mensaje)) {
+                        actualizarDirecto(negocio, callback);
+                    } else {
+                        callback.onError(mensaje);
+                    }
+                }
+            });
+        } catch (JSONException e) {
+            callback.onError("No se pudo actualizar el negocio: " + e.getMessage());
+        }
+    }
+
+    private void crearDirecto(String idUsuario, Negocio negocio, Callback<Negocio> callback) {
+        try {
             JSONObject cuerpo = cuerpo(negocio);
             cuerpo.put("id_usuario", idUsuario);
             cliente.post("negocios", null, cuerpo.toString(), PREFER, new Callback<String>() {
@@ -97,16 +157,7 @@ public final class SupabaseNegocioDataSource implements NegocioDataSource {
         }
     }
 
-    @Override
-    public void actualizar(Negocio negocio, Callback<Void> callback) {
-        if (!Configuracion.hayBackend()) {
-            callback.onError("Supabase no está configurado en local.properties.");
-            return;
-        }
-        if (!cliente.haySesion()) {
-            callback.onError(SIN_JWT);
-            return;
-        }
+    private void actualizarDirecto(Negocio negocio, Callback<Void> callback) {
         try {
             cliente.patch("negocios", "id_negocio", negocio.getId(), cuerpo(negocio).toString(),
                     new Callback<String>() {
@@ -123,6 +174,20 @@ public final class SupabaseNegocioDataSource implements NegocioDataSource {
         } catch (JSONException e) {
             callback.onError("No se pudo actualizar el negocio: " + e.getMessage());
         }
+    }
+
+    private boolean esRpcNoDisponible(String mensaje) {
+        return mensaje != null && (mensaje.contains("404") || mensaje.contains("PGRST202"));
+    }
+
+    private JSONObject cuerpoRpc(Negocio negocio) throws JSONException {
+        JSONObject cuerpo = new JSONObject();
+        cuerpo.put("p_nombre", negocio.getNombre());
+        cuerpo.put("p_descripcion", negocio.getDescripcion() == null ? "" : negocio.getDescripcion());
+        cuerpo.put("p_latitud", negocio.getLatitud());
+        cuerpo.put("p_longitud", negocio.getLongitud());
+        cuerpo.put("p_direccion", negocio.getDireccion() == null ? "" : negocio.getDireccion());
+        return cuerpo;
     }
 
     @Override
