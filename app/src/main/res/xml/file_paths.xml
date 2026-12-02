@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <paths>
-    <external-files-path name="documentos" path="documents/" />
+    <external-files-path name="documentos" path="." />
+    <files-path name="archivos_internos" path="." />
 </paths>

@@ -23,8 +23,8 @@
         android:textColor="#6B7280"
         android:textSize="12sp" />
 
-    <FrameLayout
-        android:id="@+id/contenedorMapa"
+    <org.osmdroid.views.MapView
+        android:id="@+id/mapaOSM"
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1"

@@ -18,7 +18,7 @@
         android:id="@+id/etBuscar"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:hint="Producto o categoría"
+        android:hint="Producto"
         android:inputType="text"
         android:background="#FFFFFF"
         android:padding="12dp" />
@@ -102,4 +102,12 @@
         android:layout_height="0dp"
         android:layout_weight="1"
         android:clipToPadding="false" />
+
+    <Button
+        android:id="@+id/btnCargarMas"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Cargar más resultados"
+        android:textAllCaps="false"
+        android:visibility="gone" />
 </LinearLayout>

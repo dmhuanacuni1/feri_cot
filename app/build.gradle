@@ -1,5 +1,7 @@
 plugins {
     id 'com.android.application'
+    id 'checkstyle'
+    id 'pmd'
 }
 
 def localSecrets = new Properties()
@@ -16,16 +18,18 @@ android {
         applicationId 'com.umsa.cotizador.app'
         minSdk 26
         targetSdk 35
-        versionCode 2
-        versionName '0.2.0'
+        versionCode 3
+        versionName '0.3.0'
 
         // Solo valores públicos. Nunca service_role, nunca token de Auth0.
         buildConfigField 'String', 'SUPABASE_URL', '"' + localSecrets.getProperty('supabase.url', '') + '"'
         buildConfigField 'String', 'SUPABASE_ANON_KEY', '"' + localSecrets.getProperty('supabase.anon.key', '') + '"'
         buildConfigField 'String', 'AUTH0_DOMAIN', '"' + localSecrets.getProperty('auth0.domain', '') + '"'
         buildConfigField 'String', 'AUTH0_CLIENT_ID', '"' + localSecrets.getProperty('auth0.clientId', '') + '"'
-        buildConfigField 'String', 'MAPS_API_KEY', '"' + localSecrets.getProperty('maps.apiKey', '') + '"'
-        manifestPlaceholders = [mapsApiKey: localSecrets.getProperty('maps.apiKey', '')]
+        manifestPlaceholders = [
+                auth0Domain: localSecrets.getProperty('auth0.domain', 'example.auth0.com'),
+                auth0Scheme: 'https'
+        ]
     }
 
     buildFeatures {
@@ -44,13 +48,375 @@ android {
 
 dependencies {
     implementation 'androidx.appcompat:appcompat:1.7.0'
+    implementation 'androidx.activity:activity:1.9.3'
     implementation 'androidx.lifecycle:lifecycle-livedata:2.8.7'
     implementation 'androidx.lifecycle:lifecycle-viewmodel:2.8.7'
+    implementation 'androidx.navigation:navigation-fragment:2.8.9'
+    implementation 'androidx.navigation:navigation-ui:2.8.9'
     implementation 'androidx.recyclerview:recyclerview:1.3.2'
     implementation 'androidx.work:work-runtime:2.9.1'
     implementation 'com.google.android.material:material:1.12.0'
-    implementation 'com.google.android.gms:play-services-maps:19.0.0'
+    implementation 'org.osmdroid:osmdroid-android:6.1.20'
+    implementation 'com.auth0.android:auth0:4.0.0'
+    implementation 'com.squareup.okhttp3:okhttp:4.12.0'
+    implementation 'com.github.bumptech.glide:glide:4.16.0'
 
     testImplementation 'junit:junit:4.13.2'
+    testImplementation 'org.json:json:20240303'
+    testImplementation 'org.mockito:mockito-core:5.14.2'
+    testImplementation 'androidx.arch.core:core-testing:2.2.0'
     androidTestImplementation 'androidx.test.ext:junit:1.2.1'
+}
+
+// Analisis estatico: el legado se migra modulo por modulo, por eso los
+// informes no rompen el CI hasta que cada paquete quede limpio.
+checkstyle {
+    toolVersion = '10.21.2'
+    configFile = rootProject.file('config/checkstyle/checkstyle.xml')
+    ignoreFailures = true
+}
+
+pmd {
+    toolVersion = '7.7.0'
+    ruleSets = []
+    ruleSetFiles = rootProject.files('config/pmd/ruleset.xml')
+    ignoreFailures = true
+}
+
+// AGP no crea sourceSet "main", por eso las tareas de los plugins no aparecen.
+// Se declaran tareas explícitas para el código del módulo 01.
+def mod01Sources = fileTree('src/main/java') {
+    include 'com/umsa/cotizador/app/data/model/**'
+    include 'com/umsa/cotizador/app/data/remote/**'
+    include 'com/umsa/cotizador/app/data/repository/**'
+    include 'com/umsa/cotizador/app/viewmodel/UsuarioViewModel*.java'
+    include 'com/umsa/cotizador/app/ui/auth/**'
+    include 'com/umsa/cotizador/app/utils/Validaciones.java'
+}
+
+tasks.register('checkstyleMod01', Checkstyle) {
+    description = 'Checkstyle del módulo 01 (usuarios y roles).'
+    group = 'verification'
+    source = mod01Sources
+    classpath = files()
+    configFile = rootProject.file('config/checkstyle/checkstyle.xml')
+    ignoreFailures = true
+}
+
+tasks.register('pmdMod01', Pmd) {
+    description = 'PMD del módulo 01 (usuarios y roles).'
+    group = 'verification'
+    source = mod01Sources
+    classpath = files()
+    ruleSets = []
+    ruleSetFiles = rootProject.files('config/pmd/ruleset.xml')
+    ignoreFailures = true
+}
+
+// Codigo del modulo 02 (negocios y puestos).
+def mod02Sources = fileTree('src/main/java') {
+    include 'com/umsa/cotizador/app/data/model/Negocio.java'
+    include 'com/umsa/cotizador/app/data/remote/*Negocio*.java'
+    include 'com/umsa/cotizador/app/data/repository/*Negocio*.java'
+    include 'com/umsa/cotizador/app/ui/catalogo/**'
+    include 'com/umsa/cotizador/app/viewmodel/NegocioViewModel*.java'
+    include 'com/umsa/cotizador/app/utils/Validaciones.java'
+}
+
+tasks.register('checkstyleMod02', Checkstyle) {
+    description = 'Checkstyle del módulo 02 (negocios y puestos).'
+    group = 'verification'
+    source = mod02Sources
+    classpath = files()
+    configFile = rootProject.file('config/checkstyle/checkstyle.xml')
+    ignoreFailures = true
+}
+
+tasks.register('pmdMod02', Pmd) {
+    description = 'PMD del módulo 02 (negocios y puestos).'
+    group = 'verification'
+    source = mod02Sources
+    classpath = files()
+    ruleSets = []
+    ruleSetFiles = rootProject.files('config/pmd/ruleset.xml')
+    ignoreFailures = true
+}
+
+// Codigo del modulo 03 (catalogo de productos).
+def mod03Sources = fileTree('src/main/java') {
+    include 'com/umsa/cotizador/app/data/model/Categoria.java'
+    include 'com/umsa/cotizador/app/data/model/Imagen*.java'
+    include 'com/umsa/cotizador/app/data/model/Producto.java'
+    include 'com/umsa/cotizador/app/data/model/Publicacion.java'
+    include 'com/umsa/cotizador/app/data/remote/*Producto*.java'
+    include 'com/umsa/cotizador/app/data/repository/*Producto*.java'
+    include 'com/umsa/cotizador/app/ui/catalogo/**'
+    include 'com/umsa/cotizador/app/viewmodel/ProductoViewModel*.java'
+    include 'com/umsa/cotizador/app/utils/CatalogoVendedorPdfGenerator.java'
+    include 'com/umsa/cotizador/app/utils/ImagenUtils.java'
+    include 'com/umsa/cotizador/app/utils/Validaciones.java'
+}
+
+tasks.register('checkstyleMod03', Checkstyle) {
+    description = 'Checkstyle del módulo 03 (catálogo de productos).'
+    group = 'verification'
+    source = mod03Sources
+    classpath = files()
+    configFile = rootProject.file('config/checkstyle/checkstyle.xml')
+    ignoreFailures = false
+}
+
+tasks.register('pmdMod03', Pmd) {
+    description = 'PMD del módulo 03 (catálogo de productos).'
+    group = 'verification'
+    source = mod03Sources
+    classpath = files()
+    ruleSets = []
+    ruleSetFiles = rootProject.files('config/pmd/ruleset.xml')
+    ignoreFailures = false
+}
+
+// Codigo del modulo 04 (busqueda y filtros).
+def mod04Sources = fileTree('src/main/java') {
+    include 'com/umsa/cotizador/app/data/model/FiltroBusqueda.java'
+    include 'com/umsa/cotizador/app/data/model/ResultadoBusqueda.java'
+    include 'com/umsa/cotizador/app/data/remote/ResultadoBusquedaJsonParser.java'
+    include 'com/umsa/cotizador/app/data/remote/*Busqueda*.java'
+    include 'com/umsa/cotizador/app/data/repository/*Busqueda*.java'
+    include 'com/umsa/cotizador/app/ui/catalogo/Busqueda*.java'
+    include 'com/umsa/cotizador/app/ui/catalogo/DetalleBusquedaFragment.java'
+    include 'com/umsa/cotizador/app/ui/catalogo/InicioFragment.java'
+    include 'com/umsa/cotizador/app/ui/catalogo/ResultadoBusquedaAdapter.java'
+    include 'com/umsa/cotizador/app/ui/common/**'
+    include 'com/umsa/cotizador/app/viewmodel/BusquedaViewModel*.java'
+    include 'com/umsa/cotizador/app/utils/OrdenadorBusqueda.java'
+    include 'com/umsa/cotizador/app/utils/Validaciones.java'
+}
+
+tasks.register('checkstyleMod04', Checkstyle) {
+    description = 'Checkstyle del módulo 04 (búsqueda y filtros).'
+    group = 'verification'
+    source = mod04Sources
+    classpath = files()
+    configFile = rootProject.file('config/checkstyle/checkstyle.xml')
+    ignoreFailures = false
+}
+
+tasks.register('pmdMod04', Pmd) {
+    description = 'PMD del módulo 04 (búsqueda y filtros).'
+    group = 'verification'
+    source = mod04Sources
+    classpath = files()
+    ruleSets = []
+    ruleSetFiles = rootProject.files('config/pmd/ruleset.xml')
+    ignoreFailures = false
+}
+
+// Codigo del modulo 05 (comparacion de precios).
+def mod05Sources = fileTree('src/main/java') {
+    include 'com/umsa/cotizador/app/data/model/ResumenComparacion.java'
+    include 'com/umsa/cotizador/app/data/remote/ResultadoBusquedaJsonParser.java'
+    include 'com/umsa/cotizador/app/data/remote/*Comparacion*.java'
+    include 'com/umsa/cotizador/app/data/repository/*Comparacion*.java'
+    include 'com/umsa/cotizador/app/ui/catalogo/ComparacionFragment.java'
+    include 'com/umsa/cotizador/app/ui/catalogo/ResultadoBusquedaAdapter.java'
+    include 'com/umsa/cotizador/app/viewmodel/ComparacionViewModel*.java'
+    include 'com/umsa/cotizador/app/utils/ComparadorPrecios.java'
+}
+
+tasks.register('checkstyleMod05', Checkstyle) {
+    description = 'Checkstyle del módulo 05 (comparación de precios).'
+    group = 'verification'
+    source = mod05Sources
+    classpath = files()
+    configFile = rootProject.file('config/checkstyle/checkstyle.xml')
+    ignoreFailures = false
+}
+
+tasks.register('pmdMod05', Pmd) {
+    description = 'PMD del módulo 05 (comparación de precios).'
+    group = 'verification'
+    source = mod05Sources
+    classpath = files()
+    ruleSets = []
+    ruleSetFiles = rootProject.files('config/pmd/ruleset.xml')
+    ignoreFailures = false
+}
+
+// Codigo del modulo 06 (lista de deseos y cotizaciones).
+def mod06Sources = fileTree('src/main/java') {
+    include 'com/umsa/cotizador/app/data/model/ItemListaDeseos.java'
+    include 'com/umsa/cotizador/app/data/model/ListaDeseos.java'
+    include 'com/umsa/cotizador/app/data/remote/*ListaDeseos*.java'
+    include 'com/umsa/cotizador/app/data/repository/*ListaDeseos*.java'
+    include 'com/umsa/cotizador/app/data/repository/*Recordatorio*.java'
+    include 'com/umsa/cotizador/app/ui/lista_deseos/**'
+    include 'com/umsa/cotizador/app/viewmodel/ListaDeseosViewModel*.java'
+    include 'com/umsa/cotizador/app/utils/CalculadoraListaDeseos.java'
+    include 'com/umsa/cotizador/app/utils/CotizacionPdfGenerator.java'
+    include 'com/umsa/cotizador/app/workers/RecordatorioWorker.java'
+}
+
+tasks.register('checkstyleMod06', Checkstyle) {
+    description = 'Checkstyle del módulo 06 (lista de deseos).'
+    group = 'verification'
+    source = mod06Sources
+    classpath = files()
+    configFile = rootProject.file('config/checkstyle/checkstyle.xml')
+    ignoreFailures = false
+}
+
+tasks.register('pmdMod06', Pmd) {
+    description = 'PMD del módulo 06 (lista de deseos).'
+    group = 'verification'
+    source = mod06Sources
+    classpath = files()
+    ruleSets = []
+    ruleSetFiles = rootProject.files('config/pmd/ruleset.xml')
+    ignoreFailures = false
+}
+
+// Codigo del modulo 07 (ubicacion geografica y mapa).
+def mod07Sources = fileTree('src/main/java') {
+    include 'com/umsa/cotizador/app/data/model/MarcadorPuesto.java'
+    include 'com/umsa/cotizador/app/data/remote/ResultadoBusquedaJsonParser.java'
+    include 'com/umsa/cotizador/app/data/remote/*Mapa*.java'
+    include 'com/umsa/cotizador/app/data/repository/*Mapa*.java'
+    include 'com/umsa/cotizador/app/ui/mapa/**'
+    include 'com/umsa/cotizador/app/viewmodel/MapaViewModel*.java'
+    include 'com/umsa/cotizador/app/utils/MapaBoundsCalculator.java'
+}
+
+tasks.register('checkstyleMod07', Checkstyle) {
+    description = 'Checkstyle del módulo 07 (mapa).'
+    group = 'verification'
+    source = mod07Sources
+    classpath = files()
+    configFile = rootProject.file('config/checkstyle/checkstyle.xml')
+    ignoreFailures = false
+}
+
+tasks.register('pmdMod07', Pmd) {
+    description = 'PMD del módulo 07 (mapa).'
+    group = 'verification'
+    source = mod07Sources
+    classpath = files()
+    ruleSets = []
+    ruleSetFiles = rootProject.files('config/pmd/ruleset.xml')
+    ignoreFailures = false
+}
+
+// Codigo del modulo 08 (administracion y veracidad).
+def mod08Sources = fileTree('src/main/java') {
+    include 'com/umsa/cotizador/app/data/model/Reporte.java'
+    include 'com/umsa/cotizador/app/data/remote/ResultadoBusquedaJsonParser.java'
+    include 'com/umsa/cotizador/app/data/remote/*Admin*.java'
+    include 'com/umsa/cotizador/app/data/repository/*Admin*.java'
+    include 'com/umsa/cotizador/app/ui/admin/**'
+    include 'com/umsa/cotizador/app/viewmodel/AdminViewModel*.java'
+}
+
+tasks.register('checkstyleMod08', Checkstyle) {
+    description = 'Checkstyle del módulo 08 (administración).'
+    group = 'verification'
+    source = mod08Sources
+    classpath = files()
+    configFile = rootProject.file('config/checkstyle/checkstyle.xml')
+    ignoreFailures = false
+}
+
+tasks.register('pmdMod08', Pmd) {
+    description = 'PMD del módulo 08 (administración).'
+    group = 'verification'
+    source = mod08Sources
+    classpath = files()
+    ruleSets = []
+    ruleSetFiles = rootProject.files('config/pmd/ruleset.xml')
+    ignoreFailures = false
+}
+
+// Codigo del modulo 09 (gestion de perfil y conversion a vendedor).
+def mod09Sources = fileTree('src/main/java') {
+    include 'com/umsa/cotizador/app/data/model/Usuario.java'
+    include 'com/umsa/cotizador/app/data/remote/SupabaseUsuarioDataSource.java'
+    include 'com/umsa/cotizador/app/data/remote/UsuarioDataSource.java'
+    include 'com/umsa/cotizador/app/data/repository/UsuarioRepository*.java'
+    include 'com/umsa/cotizador/app/ui/auth/**'
+    include 'com/umsa/cotizador/app/viewmodel/UsuarioViewModel*.java'
+}
+
+tasks.register('checkstyleMod09', Checkstyle) {
+    description = 'Checkstyle del módulo 09 (perfil de usuario).'
+    group = 'verification'
+    source = mod09Sources
+    classpath = files()
+    configFile = rootProject.file('config/checkstyle/checkstyle.xml')
+    ignoreFailures = false
+}
+
+tasks.register('pmdMod09', Pmd) {
+    description = 'PMD del módulo 09 (perfil de usuario).'
+    group = 'verification'
+    source = mod09Sources
+    classpath = files()
+    ruleSets = []
+    ruleSetFiles = rootProject.files('config/pmd/ruleset.xml')
+    ignoreFailures = false
+}
+
+// Codigo del modulo 10 (reportes y estadisticas en PDF).
+def mod10Sources = fileTree('src/main/java') {
+    include 'com/umsa/cotizador/app/data/model/ResumenAdmin.java'
+    include 'com/umsa/cotizador/app/utils/ResumenAdminCalculator.java'
+    include 'com/umsa/cotizador/app/utils/ReporteAdminPdfGenerator.java'
+    include 'com/umsa/cotizador/app/ui/admin/AdminResumenFragment.java'
+}
+
+tasks.register('checkstyleMod10', Checkstyle) {
+    description = 'Checkstyle del módulo 10 (reportes PDF).'
+    group = 'verification'
+    source = mod10Sources
+    classpath = files()
+    configFile = rootProject.file('config/checkstyle/checkstyle.xml')
+    ignoreFailures = false
+}
+
+tasks.register('pmdMod10', Pmd) {
+    description = 'PMD del módulo 10 (reportes PDF).'
+    group = 'verification'
+    source = mod10Sources
+    classpath = files()
+    ruleSets = []
+    ruleSetFiles = rootProject.files('config/pmd/ruleset.xml')
+    ignoreFailures = false
+}
+
+// Codigo del modulo 11 (calificaciones, comentarios y veracidad comunitaria).
+def mod11Sources = fileTree('src/main/java') {
+    include 'com/umsa/cotizador/app/data/model/Comentario.java'
+    include 'com/umsa/cotizador/app/data/model/ResumenCalificaciones.java'
+    include 'com/umsa/cotizador/app/data/remote/*Resenas*.java'
+    include 'com/umsa/cotizador/app/data/repository/*Resenas*.java'
+    include 'com/umsa/cotizador/app/ui/resenas/**'
+    include 'com/umsa/cotizador/app/utils/CalculadoraCalificaciones.java'
+    include 'com/umsa/cotizador/app/viewmodel/ResenasViewModel*.java'
+}
+
+tasks.register('checkstyleMod11', Checkstyle) {
+    description = 'Checkstyle del módulo 11 (calificaciones y comentarios).'
+    group = 'verification'
+    source = mod11Sources
+    classpath = files()
+    configFile = rootProject.file('config/checkstyle/checkstyle.xml')
+    ignoreFailures = false
+}
+
+tasks.register('pmdMod11', Pmd) {
+    description = 'PMD del módulo 11 (calificaciones y comentarios).'
+    group = 'verification'
+    source = mod11Sources
+    classpath = files()
+    ruleSets = []
+    ruleSetFiles = rootProject.files('config/pmd/ruleset.xml')
+    ignoreFailures = false
 }

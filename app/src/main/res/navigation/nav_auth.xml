@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<navigation xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/nav_auth"
+    app:startDestination="@id/loginFragment">
+
+    <fragment
+        android:id="@+id/loginFragment"
+        android:name="com.umsa.cotizador.app.ui.auth.LoginFragment"
+        android:label="@string/auth_titulo"
+        android:layout="@layout/fragment_login">
+        <action
+            android:id="@+id/action_login_to_perfil"
+            app:destination="@id/perfilFragment" />
+    </fragment>
+
+    <fragment
+        android:id="@+id/perfilFragment"
+        android:name="com.umsa.cotizador.app.ui.auth.PerfilFragment"
+        android:label="@string/perfil_titulo"
+        android:layout="@layout/fragment_perfil">
+        <action
+            android:id="@+id/action_perfil_to_login"
+            app:destination="@id/loginFragment"
+            app:popUpTo="@id/loginFragment"
+            app:popUpToInclusive="true" />
+    </fragment>
+
+</navigation>

@@ -8,6 +8,7 @@ import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
 import androidx.lifecycle.Transformations;
 
+import com.umsa.cotizador.app.data.Callback;
 import com.umsa.cotizador.app.data.ProveedorRepositorio;
 import com.umsa.cotizador.app.data.RepositorioCatalogo;
 import com.umsa.cotizador.app.model.ItemDeseo;
@@ -20,6 +21,7 @@ import java.util.List;
 public final class DeseosViewModel extends AndroidViewModel {
     private final RepositorioCatalogo repositorio;
     private final MutableLiveData<List<ItemDeseo>> items = new MutableLiveData<>(new ArrayList<>());
+    private final MutableLiveData<String> aviso = new MutableLiveData<>("");
     private final LiveData<Double> total;
 
     public DeseosViewModel(@NonNull Application application) {
@@ -33,10 +35,23 @@ public final class DeseosViewModel extends AndroidViewModel {
             }
             return suma;
         });
+        // Si hay sesión, se fusiona la lista guardada como invitado con la de Supabase.
+        repositorio.cargarListaDeseos(new Callback<List<ItemDeseo>>() {
+            @Override
+            public void onExito(List<ItemDeseo> dato) {
+                if (dato != null) items.setValue(dato);
+            }
+
+            @Override
+            public void onError(String mensaje) {
+                aviso.setValue("Lista local disponible. No se pudo sincronizar: " + mensaje);
+            }
+        });
     }
 
     public LiveData<List<ItemDeseo>> getItems() { return items; }
     public LiveData<Double> getTotal() { return total; }
+    public LiveData<String> getAviso() { return aviso; }
 
     public void agregar(Publicacion publicacion) {
         List<ItemDeseo> copia = new ArrayList<>(items.getValue() == null ? new ArrayList<>() : items.getValue());
@@ -78,7 +93,17 @@ public final class DeseosViewModel extends AndroidViewModel {
     }
 
     private void persistir(List<ItemDeseo> lista) {
-        repositorio.guardarListaDeseos(lista);
         items.setValue(lista);
+        repositorio.guardarListaDeseos(lista, new Callback<Void>() {
+            @Override
+            public void onExito(Void dato) {
+                aviso.setValue("");
+            }
+
+            @Override
+            public void onError(String mensaje) {
+                aviso.setValue("Guardado en el dispositivo. No se pudo sincronizar: " + mensaje);
+            }
+        });
     }
 }

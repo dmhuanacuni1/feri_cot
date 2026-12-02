@@ -4,4 +4,9 @@
         <item>Precio: menor a mayor</item>
         <item>Precio: mayor a menor</item>
     </string-array>
+    <string-array name="estados_publicacion">
+        <item>Activa</item>
+        <item>Suspendida</item>
+        <item>Agotada</item>
+    </string-array>
 </resources>

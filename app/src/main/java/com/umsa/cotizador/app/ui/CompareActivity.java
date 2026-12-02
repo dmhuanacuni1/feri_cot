@@ -57,6 +57,17 @@ public final class CompareActivity extends AppCompatActivity {
                 deseos.agregar(publicacion);
                 Toast.makeText(CompareActivity.this, "Agregado a la lista de deseos", Toast.LENGTH_SHORT).show();
             }
+
+            @Override
+            public void valorar(Publicacion publicacion) {
+                Intent i = new Intent(CompareActivity.this, ValorarActivity.class);
+                i.putExtra(ValorarActivity.EXTRA_ID_PRODUCTO, publicacion.getIdProducto());
+                i.putExtra(ValorarActivity.EXTRA_ID_PUBLICACION, publicacion.getId());
+                i.putExtra(ValorarActivity.EXTRA_ID_NEGOCIO, publicacion.getIdNegocio());
+                i.putExtra(ValorarActivity.EXTRA_NOMBRE_PRODUCTO, publicacion.getNombreProducto());
+                i.putExtra(ValorarActivity.EXTRA_NOMBRE_NEGOCIO, publicacion.getNombreNegocio());
+                startActivity(i);
+            }
         });
         RecyclerView rv = findViewById(R.id.rvComparacion);
         rv.setLayoutManager(new LinearLayoutManager(this));
@@ -66,15 +77,18 @@ public final class CompareActivity extends AppCompatActivity {
                 .publicacionesDeProducto(idProducto, new Callback<List<Publicacion>>() {
                     @Override
                     public void onExito(List<Publicacion> lista) {
-                        adapter.actualizar(lista);
-                        if (!lista.isEmpty()) {
-                            titulo.setText("Comparar: " + lista.get(0).getNombreProducto());
-                        }
+                        // OkHttp responde en un hilo de fondo: la UI solo se toca en el principal.
+                        runOnUiThread(() -> {
+                            adapter.actualizar(lista);
+                            if (!lista.isEmpty()) {
+                                titulo.setText("Comparar: " + lista.get(0).getNombreProducto());
+                            }
+                        });
                     }
 
                     @Override
                     public void onError(String mensaje) {
-                        Toast.makeText(CompareActivity.this, mensaje, Toast.LENGTH_SHORT).show();
+                        runOnUiThread(() -> Toast.makeText(CompareActivity.this, mensaje, Toast.LENGTH_SHORT).show());
                     }
                 });
 

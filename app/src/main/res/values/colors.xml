@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="uyustus_primary">#0F766E</color>
+    <color name="uyustus_dark">#083F3B</color>
+    <color name="uyustus_fondo">#F4F7F6</color>
+    <color name="uyustus_texto">#1F2937</color>
+    <color name="uyustus_secundario">#6B7280</color>
+    <color name="uyustus_chip_bg">#E0EFED</color>
+    <color name="uyustus_placeholder">#D8E7E4</color>
+    <color name="uyustus_borde">#D7E2DF</color>
+    <color name="uyustus_error">#B91C1C</color>
+</resources>
